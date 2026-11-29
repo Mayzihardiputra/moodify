@@ -1,4 +1,5 @@
 
+
 import { useEffect, useState } from "react";
 import {
   Bot,
@@ -18,10 +19,28 @@ import {
   Check,
   X,
   AlertTriangle,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://moodify-api.eziee496.workers.dev/api";
 const STORAGE_KEY = "moodify_chat_history";
+const FEEDBACK_STORAGE_KEY = "moodify_track_feedback";
+
+// LOAD TRACK FEEDBACK
+const loadTrackFeedback = () => {
+  try {
+    const saved = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : {};
+
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? parsed
+      : {};
+  } catch (error) {
+    console.error("Failed to load track feedback:", error);
+    return {};
+  }
+};
 
 // WELCOME MESSAGE
 const welcomeMessage = {
@@ -40,11 +59,11 @@ const suggestions = [
 
 // MOOD COLORS
 const moodColors = {
-  Dreamy: "text-purple-300 bg-purple-400/10 border-purple-400/20",
-  Calm: "text-cyan-300 bg-cyan-400/10 border-cyan-400/20",
-  Energized: "text-orange-300 bg-orange-400/10 border-orange-400/20",
-  Melancholy: "text-blue-300 bg-blue-400/10 border-blue-400/20",
-  Soulful: "text-pink-300 bg-pink-400/10 border-pink-400/20",
+  Dreamy: "text-[#c5d2b7] bg-[#71866a]/15 border-[#a9bd98]/25",
+  Calm: "text-[#b8d0bd] bg-[#4e8068]/15 border-[#83ad91]/25",
+  Energized: "text-[#d4dca9] bg-[#879b5e]/15 border-[#b4c58a]/25",
+  Melancholy: "text-[#b4c6bb] bg-[#526b62]/20 border-[#829b8d]/25",
+  Soulful: "text-[#d0cda5] bg-[#999565]/15 border-[#b9b58a]/25",
 };
 
 // CREATE SESSION
@@ -136,6 +155,9 @@ export default function AIAssistant({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // TRACK FEEDBACK
+  const [trackFeedback, setTrackFeedback] = useState(loadTrackFeedback);
+
   // RENAME STATE
   const [editingSessionId, setEditingSessionId] = useState(null);
   const [editTitle, setEditTitle] = useState("");
@@ -162,6 +184,55 @@ export default function AIAssistant({
       console.error("Failed to save chat history:", error);
     }
   }, [sessions]);
+
+  // SAVE TRACK FEEDBACK TO LOCAL STORAGE
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        FEEDBACK_STORAGE_KEY,
+        JSON.stringify(trackFeedback)
+      );
+    } catch (error) {
+      console.error("Failed to save track feedback:", error);
+    }
+  }, [trackFeedback]);
+
+  // LIKE / DISLIKE A TRACK
+  const handleTrackFeedback = (track, value) => {
+    if (!track?.spotifyId && !track?.id) return;
+
+    const trackId = String(track.spotifyId || track.id);
+
+    setTrackFeedback((previous) => {
+      const next = { ...previous };
+
+      // Clicking the same feedback again removes it.
+      if (next[trackId] === value) {
+        delete next[trackId];
+      } else {
+        next[trackId] = {
+          value,
+          title: track.title || track.name || "",
+          artist: track.artist || "",
+          updatedAt: Date.now(),
+        };
+      }
+
+      return next;
+    });
+  };
+
+  // REQUEST SONGS SIMILAR TO A SELECTED TRACK
+  const handleMoreLikeThis = (track) => {
+    if (!track) return;
+
+    const title = track.title || track.name || "this song";
+    const artist = track.artist || "the original artist";
+
+    sendMessage(
+      `I want more music like "${title}" by ${artist}. Please recommend different songs with a similar sound, mood, genre, and atmosphere. Avoid recommending the exact same track.`
+    );
+  };
 
   // UPDATE SESSION
   const updateSession = (sessionId, updater) => {
@@ -363,6 +434,19 @@ export default function AIAssistant({
           body: JSON.stringify({
             message: trimmedMessage,
             history,
+            feedback: Object.entries(trackFeedback)
+              .map(([spotifyId, item]) => ({
+                spotifyId: String(spotifyId),
+                value: item?.value,
+                title: item?.title || "",
+                artist: item?.artist || "",
+              }))
+              .filter(
+                (item) =>
+                  ["like", "dislike"].includes(item.value) &&
+                  (item.spotifyId || item.title || item.artist)
+              )
+              .slice(-30),
           }),
         }
       );
@@ -438,17 +522,17 @@ export default function AIAssistant({
   };
 
   return (
-    <div className="relative mx-auto flex h-[calc(100vh-120px)] min-h-[650px] w-full max-w-7xl overflow-hidden rounded-3xl border border-white/[0.08] bg-[#11111b] shadow-2xl shadow-black/20">
+    <div className="relative mx-auto flex h-[calc(100vh-120px)] min-h-[650px] w-full max-w-7xl overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111a13] shadow-2xl shadow-black/20">
 
       {/* SIDEBAR */}
-      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-white/[0.07] bg-[#151521] md:flex">
+      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-white/[0.07] bg-[#17241a] md:flex">
 
         {/* SIDEBAR HEADER */}
         <div className="border-b border-white/[0.07] p-5">
 
           <div className="mb-5 flex items-center gap-3">
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 to-indigo-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#a9bd98] to-[#536b50]">
               <Music2 size={20} className="text-white" />
             </div>
 
@@ -468,7 +552,7 @@ export default function AIAssistant({
             type="button"
             onClick={startNewConversation}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-3 text-xs font-semibold text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#a9bd98] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#a9bd98] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus size={16} />
             New Conversation
@@ -516,7 +600,7 @@ export default function AIAssistant({
                 key={session.id}
                 className={`group rounded-xl border transition ${
                   active
-                    ? "border-purple-400/20 bg-purple-500/10"
+                    ? "border-[#a9bd98]/20 bg-[#a9bd98]/10"
                     : "border-transparent hover:bg-white/[0.04]"
                 }`}
               >
@@ -541,7 +625,7 @@ export default function AIAssistant({
                             cancelRename();
                           }
                         }}
-                        className="min-w-0 flex-1 rounded-lg border border-purple-400/30 bg-[#11111b] px-2 py-2 text-xs text-white outline-none"
+                        className="min-w-0 flex-1 rounded-lg border border-[#a9bd98]/30 bg-[#111a13] px-2 py-2 text-xs text-white outline-none"
                       />
 
                       <button
@@ -577,7 +661,7 @@ export default function AIAssistant({
                           size={15}
                           className={`mt-0.5 shrink-0 ${
                             active
-                              ? "text-purple-400"
+                              ? "text-[#a9bd98]"
                               : "text-gray-500"
                           }`}
                         />
@@ -587,7 +671,7 @@ export default function AIAssistant({
                           <p
                             className={`truncate text-xs font-medium ${
                               active
-                                ? "text-purple-200"
+                                ? "text-[#a9bd98]"
                                 : "text-gray-300"
                             }`}
                           >
@@ -610,7 +694,7 @@ export default function AIAssistant({
                           type="button"
                           onClick={() => startRename(session)}
                           disabled={loading}
-                          className="rounded-lg p-2 text-gray-500 transition hover:bg-purple-400/10 hover:text-purple-300 disabled:opacity-30"
+                          className="rounded-lg p-2 text-gray-500 transition hover:bg-[#a9bd98]/10 hover:text-[#a9bd98] disabled:opacity-30"
                           title="Rename conversation"
                         >
                           <Pencil size={13} />
@@ -657,7 +741,7 @@ export default function AIAssistant({
 
           <div className="flex items-center gap-3">
 
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 shadow-lg shadow-purple-500/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#a9bd98] to-[#536b50] shadow-lg shadow-[#a9bd98]/20">
               <Bot size={23} className="text-white" />
             </div>
 
@@ -679,7 +763,7 @@ export default function AIAssistant({
             type="button"
             onClick={startNewConversation}
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl border border-purple-400/20 bg-purple-400/10 px-3 py-2 text-xs font-medium text-purple-200 transition hover:border-purple-400/40 hover:bg-purple-400/20 disabled:opacity-40 md:hidden"
+            className="flex items-center gap-2 rounded-xl border border-[#a9bd98]/20 bg-[#a9bd98]/10 px-3 py-2 text-xs font-medium text-[#a9bd98] transition hover:border-[#a9bd98]/40 hover:bg-[#a9bd98]/20 disabled:opacity-40 md:hidden"
           >
             <Plus size={15} />
             New Chat
@@ -707,7 +791,7 @@ export default function AIAssistant({
             >
 
               {message.role === "assistant" && (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 to-indigo-600">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#a9bd98] to-[#536b50]">
                   <Bot size={19} className="text-white" />
                 </div>
               )}
@@ -715,7 +799,7 @@ export default function AIAssistant({
               <div
                 className={`max-w-[90%] sm:max-w-[80%] ${
                   message.role === "user"
-                    ? "rounded-2xl rounded-tr-sm bg-purple-600 px-4 py-3 text-white"
+                    ? "rounded-2xl rounded-tr-sm bg-[#a9bd98] px-4 py-3 text-white"
                     : "space-y-4"
                 }`}
               >
@@ -735,7 +819,7 @@ export default function AIAssistant({
                       className={`rounded-2xl rounded-tl-sm border px-4 py-3 ${
                         message.type === "error"
                           ? "border-red-400/20 bg-red-400/10"
-                          : "border-white/[0.07] bg-[#1b1b29]"
+                          : "border-white/[0.07] bg-[#1d2b20]"
                       }`}
                     >
 
@@ -775,7 +859,7 @@ export default function AIAssistant({
                           <h3 className="flex items-center gap-2 text-xs font-semibold text-gray-300">
                             <Sparkles
                               size={14}
-                              className="text-purple-400"
+                              className="text-[#a9bd98]"
                             />
                             Recommended for you
                           </h3>
@@ -797,7 +881,7 @@ export default function AIAssistant({
                             return (
                               <div
                                 key={track.id}
-                                className="group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#1b1b29] p-3 transition hover:border-purple-400/20 hover:bg-[#222235]"
+                                className="group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#1d2b20] p-3 transition hover:border-[#a9bd98]/20 hover:bg-[#26382a]"
                               >
 
                                 <img
@@ -829,8 +913,8 @@ export default function AIAssistant({
                                       }
                                       className={`rounded-lg p-2 transition ${
                                         favorite
-                                          ? "text-pink-400"
-                                          : "text-gray-500 hover:bg-white/5 hover:text-pink-400"
+                                          ? "text-[#b5bd91]"
+                                          : "text-gray-500 hover:bg-white/5 hover:text-[#b5bd91]"
                                       }`}
                                       title="Add to favorites"
                                     >
@@ -844,6 +928,66 @@ export default function AIAssistant({
                                       />
                                     </button>
                                   )}
+
+                                  {/* LIKE */}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleTrackFeedback(track, "like")
+                                    }
+                                    className={`rounded-lg p-2 transition ${
+                                      trackFeedback[track.spotifyId || track.id]?.value === "like"
+                                        ? "bg-emerald-400/10 text-emerald-300"
+                                        : "text-gray-500 hover:bg-white/5 hover:text-emerald-300"
+                                    }`}
+                                    title="I like this recommendation"
+                                    aria-label={`Like ${track.title}`}
+                                  >
+                                    <ThumbsUp
+                                      size={16}
+                                      fill={
+                                        trackFeedback[track.spotifyId || track.id]?.value === "like"
+                                          ? "currentColor"
+                                          : "none"
+                                      }
+                                    />
+                                  </button>
+
+                                  {/* DISLIKE */}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleTrackFeedback(track, "dislike")
+                                    }
+                                    className={`rounded-lg p-2 transition ${
+                                      trackFeedback[track.spotifyId || track.id]?.value === "dislike"
+                                        ? "bg-red-400/10 text-red-300"
+                                        : "text-gray-500 hover:bg-white/5 hover:text-red-300"
+                                    }`}
+                                    title="Not for me"
+                                    aria-label={`Dislike ${track.title}`}
+                                  >
+                                    <ThumbsDown
+                                      size={16}
+                                      fill={
+                                        trackFeedback[track.spotifyId || track.id]?.value === "dislike"
+                                          ? "currentColor"
+                                          : "none"
+                                      }
+                                    />
+                                  </button>
+
+                                  {/* MORE LIKE THIS */}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMoreLikeThis(track)}
+                                    disabled={loading}
+                                    className="rounded-lg p-2 text-gray-500 transition hover:bg-[#a9bd98]/10 hover:text-[#b9cba8] disabled:cursor-not-allowed disabled:opacity-40"
+                                    title="Find more songs like this"
+                                    aria-label={`Find more songs like ${track.title}`}
+                                  >
+                                    <Sparkles size={16} />
+                                  </button>
 
                                   {/* SPOTIFY */}
                                   <button
@@ -859,7 +1003,7 @@ export default function AIAssistant({
                                         );
                                       }
                                     }}
-                                    className="rounded-lg bg-purple-500/10 p-2 text-purple-300 transition hover:bg-purple-500/20"
+                                    className="rounded-lg bg-[#a9bd98]/10 p-2 text-[#a9bd98] transition hover:bg-[#a9bd98]/20"
                                     title="Listen on Spotify"
                                   >
                                     <ExternalLink size={17} />
@@ -903,15 +1047,15 @@ export default function AIAssistant({
 
             <div className="flex items-start gap-3">
 
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 to-indigo-600">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#a9bd98] to-[#536b50]">
                 <Bot size={19} className="text-white" />
               </div>
 
-              <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-white/[0.07] bg-[#1b1b29] px-4 py-3">
+              <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-white/[0.07] bg-[#1d2b20] px-4 py-3">
 
                 <LoaderCircle
                   size={16}
-                  className="animate-spin text-purple-400"
+                  className="animate-spin text-[#a9bd98]"
                 />
 
                 <span className="text-xs text-gray-400">
@@ -942,7 +1086,7 @@ export default function AIAssistant({
                       type="button"
                       onClick={() => sendMessage(suggestion)}
                       disabled={loading}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-gray-400 transition hover:border-purple-400/30 hover:bg-purple-400/10 hover:text-purple-200"
+                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-gray-400 transition hover:border-[#a9bd98]/30 hover:bg-[#a9bd98]/10 hover:text-[#a9bd98]"
                     >
                       {suggestion}
                     </button>
@@ -957,17 +1101,17 @@ export default function AIAssistant({
         </div>
 
         {/* INPUT AREA */}
-        <div className="border-t border-white/[0.07] bg-[#11111b] p-4 sm:px-6 sm:py-5">
+        <div className="border-t border-white/[0.07] bg-[#111a13] p-4 sm:px-6 sm:py-5">
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-3 rounded-2xl border border-white/[0.09] bg-[#1b1b29] p-2 transition focus-within:border-purple-400/40"
+            className="flex items-center gap-3 rounded-2xl border border-white/[0.09] bg-[#1d2b20] p-2 transition focus-within:border-[#a9bd98]/40"
           >
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/10">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#a9bd98]/10">
               <Headphones
                 size={19}
-                className="text-purple-400"
+                className="text-[#a9bd98]"
               />
             </div>
 
@@ -985,7 +1129,7 @@ export default function AIAssistant({
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white transition hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#a9bd98] text-white transition hover:bg-[#a9bd98] disabled:cursor-not-allowed disabled:opacity-30"
             >
               {loading ? (
                 <LoaderCircle

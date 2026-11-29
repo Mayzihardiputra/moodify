@@ -4,9 +4,10 @@
   "description": "Moodify Backend API",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
-  },
+  "dev": "wrangler dev",
+  "deploy": "wrangler deploy",
+  "start": "wrangler dev"
+},
   "keywords": [
     "moodify",
     "spotify",
@@ -26,6 +27,7 @@
     "openai": "^7.62.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "wrangler": "^4.169.0"
   }
 }

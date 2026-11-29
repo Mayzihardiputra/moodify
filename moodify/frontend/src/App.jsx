@@ -28,28 +28,23 @@ import AIAssistant from "./AIAssistant";
 const moods = [
   {
     name: "Dreamy",
-    color: "from-fuchsia-500 to-purple-700",
-    emoji: "☁️",
+    color: "from-[#71866a] to-[#3d5945]",
   },
   {
     name: "Calm",
-    color: "from-emerald-400 to-teal-700",
-    emoji: "🌿",
+    color: "from-[#4e8068] to-[#205341]",
   },
   {
     name: "Energized",
-    color: "from-orange-400 to-rose-600",
-    emoji: "⚡",
+    color: "from-[#a4b96f] to-[#5d8049]",
   },
   {
     name: "Melancholy",
-    color: "from-blue-500 to-indigo-800",
-    emoji: "🌧️",
+    color: "from-[#526b62] to-[#293f38]",
   },
   {
     name: "Soulful",
-    color: "from-amber-400 to-orange-700",
-    emoji: "✨",
+    color: "from-[#999565] to-[#586744]",
   },
 ];
 
@@ -121,7 +116,7 @@ function Artwork({ color, emoji, image, size = "large" }) {
   return (
     <div
       className={`group relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${
-        color || "from-purple-500 to-indigo-950"
+        color || "from-[#607b58] to-[#17291f]"
       } ${size === "large" ? "aspect-square w-full" : "h-12 w-12"}`}
     >
       {image ? (
@@ -177,7 +172,7 @@ export default function App() {
             Math.floor((track.duration % 60000) / 1000),
           ).padStart(2, "0")}`,
 
-          color: "from-purple-500 to-indigo-950",
+          color: "from-[#607b58] to-[#17291f]",
           emoji: "🎵",
         }));
 
@@ -275,13 +270,13 @@ export default function App() {
   // ========================================
 
   return (
-    <div className="min-h-screen bg-[#080611] text-white">
+    <div className="min-h-screen bg-[#0b120d] text-white">
       {/* BACKGROUND EFFECT */}
 
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-purple-700/10 blur-[130px]" />
+        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#78906b]/10 blur-[130px]" />
 
-        <div className="absolute right-0 top-40 h-96 w-96 rounded-full bg-blue-600/10 blur-[130px]" />
+        <div className="absolute right-0 top-40 h-96 w-96 rounded-full bg-[#526c50]/10 blur-[130px]" />
       </div>
 
       <div className="relative mx-auto flex min-h-screen max-w-[1600px]">
@@ -289,16 +284,16 @@ export default function App() {
         {/* SIDEBAR */}
         {/* ================================== */}
 
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-white/[0.07] px-7 py-8 lg:flex">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-[#a7b99a]/10 px-7 py-8 lg:flex">
           {/* LOGO */}
 
           <div className="mb-14 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 to-indigo-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-green-600">
               <AudioWaveform size={23} />
             </div>
 
             <span className="text-2xl font-bold tracking-tight">
-              moodify<span className="text-purple-400">.</span>
+              moodify<span className="text-emerald-400">.</span>
             </span>
           </div>
 
@@ -323,7 +318,7 @@ export default function App() {
                   onClick={() => setActiveNav(item.name)}
                   className={`flex w-full items-center gap-4 rounded-xl px-4 py-3 text-sm transition ${
                     activeNav === item.name
-                      ? "bg-purple-500/15 font-semibold text-purple-300"
+                      ? "bg-emerald-500/15 font-semibold text-emerald-300"
                       : "text-gray-400 hover:bg-white/5 hover:text-white"
                   }`}
                 >
@@ -336,8 +331,8 @@ export default function App() {
 
           {/* SIDEBAR CARD */}
 
-          <div className="mt-auto rounded-2xl border border-purple-400/15 bg-gradient-to-br from-purple-500/15 to-indigo-500/5 p-5">
-            <Sparkles className="mb-3 text-purple-300" size={22} />
+          <div className="mt-auto rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-500/15 to-green-500/5 p-5">
+            <Sparkles className="mb-3 text-emerald-300" size={22} />
 
             <h3 className="mb-2 text-sm font-semibold">
               Music meets mood.
@@ -358,13 +353,13 @@ export default function App() {
 
           <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 lg:hidden">
-              <AudioWaveform className="text-purple-400" size={27} />
+              <AudioWaveform className="text-emerald-400" size={27} />
               <span className="text-xl font-bold">moodify.</span>
             </div>
 
             {/* TOP NAVIGATION */}
 
-            <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] p-1 sm:flex">
+            <div className="hidden items-center gap-2 rounded-full border border-[#a7b99a]/15 bg-[#1b2b20]/75 p-1 sm:flex">
               {["Listen now", "Moods", "Library", "Radio"].map((tab) => (
                 <button
                   key={tab}
@@ -392,12 +387,12 @@ export default function App() {
             {/* USER ACTIONS */}
 
             <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-gray-300 hover:bg-white/10">
-                <Sparkles size={14} className="text-purple-400" />
+              <button className="flex items-center gap-2 rounded-full border border-[#a7b99a]/15 bg-[#1b2b20]/75 px-4 py-2 text-xs text-gray-300 hover:bg-[#9caf8d]/10">
+                <Sparkles size={14} className="text-emerald-400" />
                 Mood sync
               </button>
 
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-purple-600 text-xs font-bold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#b7c8a5] to-[#49634b] text-xs font-bold">
                 M
               </div>
             </div>
@@ -428,12 +423,12 @@ export default function App() {
               {/* LIBRARY HEADER */}
 
               <div className="mb-9">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-purple-300">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
                   Your personal collection
                 </p>
 
                 <h1 className="text-3xl font-semibold sm:text-4xl">
-                  Your <span className="text-purple-300">library.</span>
+                  Your <span className="text-emerald-300">library.</span>
                 </h1>
 
                 <p className="mt-3 text-sm text-gray-500">
@@ -462,7 +457,7 @@ export default function App() {
                   {favorites.map((song) => (
                     <div
                       key={song.id}
-                      className="group flex items-center gap-4 rounded-xl border border-white/[0.06] bg-white/[0.03] p-3 transition hover:border-purple-400/30 hover:bg-white/[0.06]"
+                      className="group flex items-center gap-4 rounded-xl border border-[#a7b99a]/10 bg-[#17251b]/70 p-3 transition hover:border-emerald-400/30 hover:bg-[#263a2a]"
                     >
                       {/* SONG INFORMATION */}
 
@@ -479,7 +474,7 @@ export default function App() {
                         ) : (
                           <div
                             className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${
-                              song.color || "from-purple-500 to-indigo-950"
+                              song.color || "from-[#607b58] to-[#17291f]"
                             } text-2xl`}
                           >
                             {song.emoji || "🎵"}
@@ -522,7 +517,7 @@ export default function App() {
               ) : (
                 /* EMPTY STATE */
 
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-16 text-center">
+                <div className="rounded-2xl border border-[#a7b99a]/10 bg-[#17251b]/70 px-5 py-16 text-center">
                   <Heart size={38} className="mx-auto mb-4 text-gray-600" />
 
                   <h3 className="font-semibold">No favorites yet</h3>
@@ -534,7 +529,7 @@ export default function App() {
 
                   <button
                     onClick={() => setActiveNav("Listen now")}
-                    className="mt-6 rounded-full bg-purple-500/20 px-5 py-2.5 text-xs font-semibold text-purple-300 transition hover:bg-purple-500/30"
+                    className="mt-6 rounded-full bg-emerald-500/20 px-5 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/30"
                   >
                     Discover music
                   </button>
@@ -556,7 +551,7 @@ export default function App() {
 
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                   Tonight feels{" "}
-                  <span className="bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-[#d0ddc2] to-[#91aa86] bg-clip-text text-transparent">
                     {selectedMood.toLowerCase()}.
                   </span>
                 </h1>
@@ -570,7 +565,7 @@ export default function App() {
 
               <section className="mb-10">
                 <div className="mb-4">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-purple-300">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
                     YOUR MOOD, YOUR WORDS
                   </p>
 
@@ -585,7 +580,7 @@ export default function App() {
 
                 <form
                   onSubmit={handleMoodSearch}
-                  className="rounded-2xl border border-purple-400/20 bg-gradient-to-br from-purple-500/[0.09] to-indigo-500/[0.04] p-3 shadow-lg shadow-purple-950/10 sm:p-4"
+                  className="rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-500/[0.09] to-green-500/[0.04] p-3 shadow-lg shadow-emerald-950/10 sm:p-4"
                 >
                   <textarea
                     value={moodInput}
@@ -602,7 +597,7 @@ export default function App() {
                     className="w-full resize-none bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-gray-600"
                   />
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#a7b99a]/10 pt-3">
                     <span className="text-[11px] text-gray-500">
                       Press Enter to search · {moodInput.length}/180
                     </span>
@@ -610,7 +605,7 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={!moodInput.trim() || loadingSongs}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-purple-900/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Sparkles size={15} />
                       Find my mood
@@ -624,7 +619,7 @@ export default function App() {
                       Searching music for:
                     </span>
 
-                    <span className="rounded-full border border-purple-400/20 bg-purple-400/10 px-3 py-1.5 text-purple-200">
+                    <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-emerald-200">
                       "{customMood}"
                     </span>
 
@@ -665,8 +660,8 @@ export default function App() {
                       }}
                       className={`relative overflow-hidden rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 ${
                         selectedMood === mood.name
-                          ? "border-white/60 ring-2 ring-purple-400/30"
-                          : "border-white/10 hover:border-white/30"
+                          ? "border-white/60 ring-2 ring-[#a9bd98]/35"
+                          : "border-[#a7b99a]/15 hover:border-[#b7c8a5]/40"
                       } bg-gradient-to-br ${mood.color}`}
                     >
                       <span className="text-2xl">{mood.emoji}</span>
@@ -690,7 +685,7 @@ export default function App() {
               <section className="mb-10">
                 <div className="mb-5 flex items-center justify-between">
                   <div>
-                    <p className="mb-1 text-xs font-semibold tracking-wider text-purple-300">
+                    <p className="mb-1 text-xs font-semibold tracking-wider text-emerald-300">
                       MADE FOR YOUR MOOD
                     </p>
 
@@ -728,7 +723,7 @@ export default function App() {
                           onClick={() => playSong(song)}
                           className="block w-full text-left"
                         >
-                          <div className="relative mb-3 overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] p-1 transition duration-300 hover:-translate-y-2 hover:border-purple-400/40 hover:shadow-xl hover:shadow-purple-900/20">
+                          <div className="relative mb-3 overflow-hidden rounded-2xl border border-[#a7b99a]/10 bg-[#17251b]/70 p-1 transition duration-300 hover:-translate-y-2 hover:border-emerald-400/40 hover:shadow-xl hover:shadow-emerald-900/20">
                             <Artwork
                               color={song.color}
                               emoji={song.emoji}
@@ -744,7 +739,7 @@ export default function App() {
                         <div className="flex items-center justify-between gap-2">
                           <button
                             onClick={() => playSong(song)}
-                            className="min-w-0 truncate text-left text-sm font-semibold text-white transition hover:text-purple-300"
+                            className="min-w-0 truncate text-left text-sm font-semibold text-white transition hover:text-emerald-300"
                           >
                             {song.title}
                           </button>
@@ -753,7 +748,7 @@ export default function App() {
                             {song.mood === selectedMood && (
                               <Sparkles
                                 size={13}
-                                className="text-purple-400"
+                                className="text-emerald-400"
                               />
                             )}
 
@@ -816,7 +811,7 @@ export default function App() {
                       <button
                         key={song.id}
                         onClick={() => playSong(song)}
-                        className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.04] p-3 text-left transition hover:bg-white/[0.08]"
+                        className="flex items-center gap-3 rounded-xl border border-[#a7b99a]/10 bg-[#1b2b20]/75 p-3 text-left transition hover:bg-[#263a2a]"
                       >
                         <Artwork
                           color={song.color}
@@ -849,7 +844,7 @@ export default function App() {
         {/* NOW PLAYING PANEL */}
         {/* ================================== */}
 
-        <aside className="hidden w-[310px] shrink-0 border-l border-white/[0.07] px-6 py-8 xl:flex xl:flex-col">
+        <aside className="hidden w-[310px] shrink-0 border-l border-[#a7b99a]/10 px-6 py-8 xl:flex xl:flex-col">
           <div className="mb-7 flex items-center justify-between">
             <h2 className="text-sm font-semibold">Now playing</h2>
 
@@ -904,7 +899,7 @@ export default function App() {
                   href={currentSong.spotifyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-purple-500/15 px-4 py-3 text-sm font-medium text-purple-300 transition hover:bg-purple-500/25"
+                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/25"
                 >
                   <ExternalLink size={16} />
                   Listen on Spotify
@@ -912,8 +907,8 @@ export default function App() {
               </div>
             </>
           ) : (
-            <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-center">
-              <Headphones size={38} className="mb-3 text-purple-400" />
+            <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-[#a7b99a]/15 bg-[#17251b]/70 text-center">
+              <Headphones size={38} className="mb-3 text-emerald-400" />
 
               <p className="text-sm font-medium">Nothing playing yet</p>
 
@@ -925,9 +920,9 @@ export default function App() {
 
           {/* MOOD ANALYSIS */}
 
-          <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+          <div className="mt-8 rounded-2xl border border-[#a7b99a]/10 bg-[#17251b]/70 p-4">
             <div className="mb-4 flex items-center gap-2">
-              <Sparkles size={15} className="text-purple-300" />
+              <Sparkles size={15} className="text-emerald-300" />
 
               <p className="text-xs font-semibold">Mood analysis</p>
             </div>
@@ -946,9 +941,9 @@ export default function App() {
                     <span>{[34, 72, 82][i]}%</span>
                   </div>
 
-                  <div className="h-1 rounded-full bg-white/10">
+                  <div className="h-1 rounded-full bg-[#9caf8d]/10">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-400 to-pink-400"
+                      className="h-full rounded-full bg-gradient-to-r from-[#b9c9a8] to-[#6f8b70]"
                       style={{
                         width: `${[34, 72, 82][i]}%`,
                       }}
@@ -961,7 +956,7 @@ export default function App() {
 
           {/* BOTTOM PLAYER */}
 
-          <div className="mt-auto flex items-center justify-between border-t border-white/[0.07] pt-5 text-gray-500">
+          <div className="mt-auto flex items-center justify-between border-t border-[#a7b99a]/10 pt-5 text-gray-500">
             <div className="flex items-center gap-2 text-xs">
               <Headphones size={16} />
               Listening space

@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://moodify-api.eziee496.workers.dev/api";
 
 export const searchMusic = async (query) => {
   const response = await fetch(
