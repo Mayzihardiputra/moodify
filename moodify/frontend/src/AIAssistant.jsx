@@ -23,7 +23,9 @@ import {
   ThumbsDown,
 } from "lucide-react";
 
-const API_URL = "https://moodify-api.eziee496.workers.dev/api";
+// Set VITE_API_URL to use another backend, e.g. a local one.
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://moodify-api.eziee496.workers.dev/api";
 const STORAGE_KEY = "moodify_chat_history";
 const FEEDBACK_STORAGE_KEY = "moodify_track_feedback";
 
@@ -398,6 +400,16 @@ export default function AIAssistant({
         text: message.text,
       }));
 
+    // Songs already recommended in this chat, so "more" gives new ones.
+    const excludeTracks = activeSession.messages
+      .flatMap((message) => message.tracks || [])
+      .slice(-50)
+      .map((track) => ({
+        spotifyId: track.spotifyId || track.id || "",
+        title: track.title || track.name || "",
+        artist: track.artist || "",
+      }));
+
     const userMessage = {
       role: "user",
       text: trimmedMessage,
@@ -434,6 +446,7 @@ export default function AIAssistant({
           body: JSON.stringify({
             message: trimmedMessage,
             history,
+            excludeTracks,
             feedback: Object.entries(trackFeedback)
               .map(([spotifyId, item]) => ({
                 spotifyId: String(spotifyId),

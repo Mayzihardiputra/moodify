@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { searchMusic } from "./services/musicService";
+import { searchMusic, getMoodRecommendations } from "./services/musicService";
 
 import {
   AudioWaveform,
@@ -63,7 +63,7 @@ const moods = [
 ];
 
 // ==========================================
-// MOOD SEARCH KEYWORDS
+// KEYWORD SEARCH (used only if Moodify AI is unavailable)
 // ==========================================
 
 const moodQueries = {
@@ -74,53 +74,19 @@ const moodQueries = {
   Soulful: "soul rnb",
 };
 
-// Detect a mood from everyday Indonesian or English phrases.
-function detectMoodFromText(text) {
-  const value = text.toLowerCase();
-
-  const keywords = {
-    Calm: [
-      "calm", "relax", "relaxed", "peaceful", "quiet",
-      "tired", "stress", "stressed", "capek", "lelah",
-      "tenang", "santai", "istirahat", "pusing",
-      "overthinking", "anxious",
-    ],
-    Energized: [
-      "happy", "excited", "energetic", "hyped",
-      "motivated", "semangat", "senang", "bahagia",
-      "ceria", "workout", "olahraga", "party", "dance",
-    ],
-    Melancholy: [
-      "sad", "lonely", "alone", "heartbroken", "miss",
-      "missing", "cry", "crying", "down", "sedih",
-      "kesepian", "galau", "kecewa", "patah hati",
-      "kehilangan", "hujan",
-    ],
-    Soulful: [
-      "love", "romantic", "romance", "relationship",
-      "memories", "nostalgic", "rindu", "kangen",
-      "sayang", "cinta", "kenangan", "soul",
-    ],
-    Dreamy: [
-      "dreamy", "dream", "night", "midnight", "float",
-      "wonder", "malam", "melamun", "khayal", "aesthetic",
-    ],
-  };
-
-  for (const mood of [
-    "Calm",
-    "Energized",
-    "Melancholy",
-    "Soulful",
-    "Dreamy",
-  ]) {
-    if (keywords[mood].some((word) => value.includes(word))) {
-      return mood;
-    }
-  }
-
-  return "Dreamy";
-}
+// Requests sent to Moodify AI when a mood card is picked.
+const MOOD_PROMPTS = {
+  Dreamy:
+    "Recommend dreamy, atmospheric songs such as dream pop, shoegaze and ethereal indie. Mix Indonesian and international artists.",
+  Calm:
+    "Recommend calm, soothing songs to relax and unwind, such as soft acoustic, chill indie and mellow folk. Mix Indonesian and international artists.",
+  Energized:
+    "Recommend upbeat, energetic songs that lift my mood, such as feel-good pop, dance and indie rock. Mix Indonesian and international artists.",
+  Melancholy:
+    "Recommend melancholic, emotional songs for a reflective mood, such as sad indie and heartfelt ballads. Mix Indonesian and international artists.",
+  Soulful:
+    "Recommend soulful songs with warm vocals, such as R&B, neo soul and soul. Mix Indonesian and international artists.",
+};
 
 // ==========================================
 // ARTWORK COMPONENT
@@ -173,28 +139,67 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("Listen now");
   const [moodInput, setMoodInput] = useState("");
   const [customMood, setCustomMood] = useState("");
-  const [searchOverride, setSearchOverride] = useState("");
+
+  // What the home page is showing music for: a mood card or the
+  // user's own description.
+  const [moodRequest, setMoodRequest] = useState({
+    type: "mood",
+    value: "Dreamy",
+  });
 
   const [songs, setSongs] = useState([]);
   const [loadingSongs, setLoadingSongs] = useState(true);
   const [musicError, setMusicError] = useState("");
 
   // ========================================
-  // FETCH MUSIC FROM SPOTIFY
+  // FETCH MOOD MUSIC (MOODIFY AI)
   // ========================================
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchMoodMusic = async () => {
       setLoadingSongs(true);
       setMusicError("");
 
-      try {
-        const query = searchOverride || moodQueries[selectedMood];
-        const data = await searchMusic(query);
+      const cacheKey = `moodify-home-${moodRequest.type}-${moodRequest.value}`;
 
-        const formattedSongs = data.map((track) => ({
+      try {
+        let result;
+
+        // Reuse results within this browser session to save AI quota.
+        const cached = sessionStorage.getItem(cacheKey);
+
+        if (cached) {
+          result = JSON.parse(cached);
+        } else {
+          try {
+            result = await getMoodRecommendations(
+              moodRequest.type === "mood"
+                ? MOOD_PROMPTS[moodRequest.value]
+                : moodRequest.value,
+            );
+
+            sessionStorage.setItem(cacheKey, JSON.stringify(result));
+          } catch (error) {
+            // If the AI is unavailable, fall back to a keyword search.
+            console.error("Mood AI error, using keyword search:", error);
+
+            const fallbackMood =
+              moodRequest.type === "mood" ? moodRequest.value : "Dreamy";
+
+            result = {
+              mood: fallbackMood,
+              tracks: await searchMusic(moodQueries[fallbackMood]),
+            };
+          }
+        }
+
+        if (cancelled) return;
+
+        const formattedSongs = result.tracks.map((track) => ({
           ...track,
-          mood: selectedMood,
+          mood: result.mood,
 
           time: `${Math.floor(track.duration / 60000)}:${String(
             Math.floor((track.duration % 60000) / 1000),
@@ -204,18 +209,27 @@ export default function App() {
           emoji: "🎵",
         }));
 
+        if (moodRequest.type === "text" && result.mood) {
+          setSelectedMood(result.mood);
+        }
+
         setSongs(formattedSongs);
       } catch (error) {
+        if (cancelled) return;
         console.error("Mood music error:", error);
         setMusicError("Unable to load music from Spotify.");
         setSongs([]);
       } finally {
-        setLoadingSongs(false);
+        if (!cancelled) setLoadingSongs(false);
       }
     };
 
     fetchMoodMusic();
-  }, [selectedMood, searchOverride]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [moodRequest]);
 
   // ========================================
   // FAVORITES STATE
@@ -276,12 +290,9 @@ export default function App() {
 
     if (!text) return;
 
-    const detectedMood = detectMoodFromText(text);
-    const query = `${moodQueries[detectedMood]} ${text}`;
-
-    setSelectedMood(detectedMood);
+    // Moodify AI reads the description and picks the mood and songs.
     setCustomMood(text);
-    setSearchOverride(query);
+    setMoodRequest({ type: "text", value: text });
   };
 
   // ========================================
@@ -651,7 +662,7 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         setCustomMood("");
-                        setSearchOverride("");
+                        setMoodRequest({ type: "mood", value: selectedMood });
                         setMoodInput("");
                       }}
                       className="text-gray-500 transition hover:text-white"
@@ -679,8 +690,8 @@ export default function App() {
                       key={mood.name}
                       onClick={() => {
                         setSelectedMood(mood.name);
-                        setSearchOverride("");
                         setCustomMood("");
+                        setMoodRequest({ type: "mood", value: mood.name });
                       }}
                       className={`relative overflow-hidden rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 ${
                         selectedMood === mood.name

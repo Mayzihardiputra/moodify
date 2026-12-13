@@ -87,7 +87,8 @@ export const searchSpotifyTracks = async (
         params: {
           q: query.trim(),
           type: "track",
-          limit: Math.min(Math.max(limit, 1), 50),
+          // Spotify rejects a limit above 10 for this app.
+          limit: Math.min(Math.max(limit, 1), 10),
           market,
         },
 
