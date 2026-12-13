@@ -26,6 +26,15 @@ import AIAssistant from "./AIAssistant";
 // Matches Tailwind's `xl` breakpoint, where the Now playing panel appears.
 const WIDE_SCREEN_QUERY = "(min-width: 1280px)";
 
+// Main pages, shown in the sidebar (large screens) and the bottom
+// navigation bar (smaller screens).
+const NAV_ITEMS = [
+  { name: "Listen now", shortName: "Home", icon: House },
+  { name: "Search", shortName: "Search", icon: Search },
+  { name: "Your library", shortName: "Library", icon: Library },
+  { name: "AI Assistant", shortName: "AI", icon: Bot },
+];
+
 // ==========================================
 // MOOD DATA
 // ==========================================
@@ -288,7 +297,7 @@ export default function App() {
   return (
     <div
       className={`min-h-screen bg-[#0b120d] text-white ${
-        currentSong ? "pb-28 xl:pb-0" : ""
+        currentSong ? "pb-44 lg:pb-28 xl:pb-0" : "pb-20 lg:pb-0"
       }`}
     >
       {/* BACKGROUND EFFECT */}
@@ -324,12 +333,7 @@ export default function App() {
           {/* NAVIGATION */}
 
           <nav className="space-y-2">
-            {[
-              { name: "Listen now", icon: House },
-              { name: "Search", icon: Search },
-              { name: "Your library", icon: Library },
-              { name: "AI Assistant", icon: Bot },
-            ].map((item) => {
+            {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
 
               return (
@@ -982,12 +986,18 @@ export default function App() {
       </div>
 
       {/* ================================== */}
-      {/* MOBILE / TABLET PLAYER BAR */}
+      {/* BOTTOM BAR: PLAYER + MOBILE NAVIGATION */}
       {/* ================================== */}
 
-      {currentSong && !isWideScreen && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#a7b99a]/15 bg-[#0b120d]/95 px-3 py-2 backdrop-blur xl:hidden">
-          <div className="mx-auto flex max-w-3xl items-center gap-2">
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#a7b99a]/15 bg-[#0b120d]/95 backdrop-blur xl:hidden ${
+          currentSong ? "" : "lg:hidden"
+        }`}
+      >
+        {/* PLAYER (below xl) */}
+
+        {currentSong && !isWideScreen && (
+          <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2">
             <div className="min-w-0 flex-1">
               <SpotifyPlayer song={currentSong} compact />
             </div>
@@ -1001,8 +1011,39 @@ export default function App() {
               <X size={18} />
             </button>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* NAVIGATION (below lg, where the sidebar is hidden) */}
+
+        <nav
+          aria-label="Main navigation"
+          className="mx-auto grid max-w-3xl grid-cols-4 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 lg:hidden"
+        >
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeNav === item.name;
+
+            return (
+              <button
+                key={item.name}
+                onClick={() => {
+                  setActiveNav(item.name);
+                  window.scrollTo({ top: 0 });
+                }}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] transition ${
+                  isActive
+                    ? "font-semibold text-emerald-300"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Icon size={20} />
+                {item.shortName}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
     </div>
   );
 }
