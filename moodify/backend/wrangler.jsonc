@@ -5,6 +5,8 @@
   "main": "src/server.js",
   "compatibility_date": "2026-11-29",
   "preview_urls": false,
+  // Keep FRONTEND_URL, GEMINI_MODEL, etc. set in the Cloudflare dashboard.
+  "keep_vars": true,
   "observability": {
     "enabled": true,
     "logs": {
