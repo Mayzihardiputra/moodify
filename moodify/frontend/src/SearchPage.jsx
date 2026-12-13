@@ -7,7 +7,6 @@ import {
   Play,
   X,
   Music2,
-  ExternalLink,
 } from "lucide-react";
 
 import { searchMusic } from "./services/musicService";
@@ -106,11 +105,11 @@ export default function SearchPage({ onSelectSong }) {
     loadExploreMusic();
   }, []);
 
-  // Open selected song on Spotify
+  // Play selected song in the Moodify player
   const handleSelectSong = (song) => {
-    onSelectSong?.(song);
-
-    if (song.spotifyUrl) {
+    if (onSelectSong) {
+      onSelectSong(song);
+    } else if (song.spotifyUrl) {
       window.open(song.spotifyUrl, "_blank", "noopener,noreferrer");
     }
   };
@@ -214,9 +213,9 @@ export default function SearchPage({ onSelectSong }) {
                   <button
                     onClick={() => handleSelectSong(song)}
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#b7c8a5] text-[#142018] transition hover:scale-105 hover:bg-[#d0ddc2]"
-                    title="Listen on Spotify"
+                    title="Play in Moodify"
                   >
-                    <ExternalLink size={17} />
+                    <Play size={17} fill="currentColor" />
                   </button>
                 </div>
               ))}

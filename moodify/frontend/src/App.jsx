@@ -16,10 +16,15 @@ import {
   Headphones,
   ExternalLink,
   Bot,
+  X,
 } from "lucide-react";
 
 import SearchPage from "./SearchPage";
+import SpotifyPlayer from "./SpotifyPlayer";
 import AIAssistant from "./AIAssistant";
+
+// Matches Tailwind's `xl` breakpoint, where the Now playing panel appears.
+const WIDE_SCREEN_QUERY = "(min-width: 1280px)";
 
 // ==========================================
 // MOOD DATA
@@ -141,6 +146,20 @@ function Artwork({ color, emoji, image, size = "large" }) {
 export default function App() {
   const [currentSong, setCurrentSong] = useState(null);
 
+  // Wide screens show the player in the side panel, smaller screens
+  // in a bottom bar. Only one player is rendered at a time.
+  const [isWideScreen, setIsWideScreen] = useState(
+    () => window.matchMedia(WIDE_SCREEN_QUERY).matches,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(WIDE_SCREEN_QUERY);
+    const handleChange = (event) => setIsWideScreen(event.matches);
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
   const [selectedMood, setSelectedMood] = useState("Dreamy");
   const [activeNav, setActiveNav] = useState("Listen now");
   const [moodInput, setMoodInput] = useState("");
@@ -232,12 +251,9 @@ export default function App() {
   // SELECT SONG
   // ========================================
 
+  // Play the song in the built-in Spotify Embed player.
   const playSong = (song) => {
     setCurrentSong(song);
-
-    if (song.spotifyUrl) {
-      window.open(song.spotifyUrl, "_blank", "noopener,noreferrer");
-    }
   };
 
   // ========================================
@@ -270,7 +286,11 @@ export default function App() {
   // ========================================
 
   return (
-    <div className="min-h-screen bg-[#0b120d] text-white">
+    <div
+      className={`min-h-screen bg-[#0b120d] text-white ${
+        currentSong ? "pb-28 xl:pb-0" : ""
+      }`}
+    >
       {/* BACKGROUND EFFECT */}
 
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -502,12 +522,12 @@ export default function App() {
                         <Heart size={19} fill="currentColor" />
                       </button>
 
-                      {/* OPEN SPOTIFY */}
+                      {/* PLAY SONG */}
 
                       <button
                         onClick={() => playSong(song)}
                         className="p-2 text-gray-400 transition hover:text-white"
-                        title="Listen on Spotify"
+                        title="Play in Moodify"
                       >
                         <Play size={18} fill="currentColor" />
                       </button>
@@ -857,11 +877,7 @@ export default function App() {
 
           {currentSong ? (
             <>
-              <Artwork
-                color={currentSong.color}
-                emoji={currentSong.emoji}
-                image={currentSong.albumImage}
-              />
+              {isWideScreen && <SpotifyPlayer song={currentSong} />}
 
               <div className="mt-5">
                 <div className="flex items-center justify-between gap-3">
@@ -964,6 +980,29 @@ export default function App() {
           </div>
         </aside>
       </div>
+
+      {/* ================================== */}
+      {/* MOBILE / TABLET PLAYER BAR */}
+      {/* ================================== */}
+
+      {currentSong && !isWideScreen && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#a7b99a]/15 bg-[#0b120d]/95 px-3 py-2 backdrop-blur xl:hidden">
+          <div className="mx-auto flex max-w-3xl items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <SpotifyPlayer song={currentSong} compact />
+            </div>
+
+            <button
+              onClick={() => setCurrentSong(null)}
+              className="shrink-0 rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white"
+              title="Close player"
+              aria-label="Close player"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

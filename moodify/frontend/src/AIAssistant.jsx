@@ -6,7 +6,7 @@ import {
   Sparkles,
   Send,
   Music2,
-  ExternalLink,
+  Play,
   Heart,
   LoaderCircle,
   MessageCircle,
@@ -1004,9 +1004,10 @@ export default function AIAssistant({
                                       }
                                     }}
                                     className="rounded-lg bg-[#a9bd98]/10 p-2 text-[#a9bd98] transition hover:bg-[#a9bd98]/20"
-                                    title="Listen on Spotify"
+                                    title="Play in Moodify"
+                                    aria-label={`Play ${track.title}`}
                                   >
-                                    <ExternalLink size={17} />
+                                    <Play size={17} fill="currentColor" />
                                   </button>
 
                                 </div>
