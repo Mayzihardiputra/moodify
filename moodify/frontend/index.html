@@ -4,10 +4,139 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="theme-color" content="#0b120d" />
+    <title>Moodify</title>
+
+    <!-- Dark background before the app loads, so there is no white flash. -->
+    <style>
+      html,
+      body {
+        background: #0b120d;
+        color: #ffffff;
+      }
+
+      .boot-message {
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 32px 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      .boot-message h1 {
+        margin: 0 0 12px;
+        font-size: 22px;
+      }
+
+      .boot-message p {
+        margin: 0 0 12px;
+        color: #b7c8a5;
+        font-size: 15px;
+      }
+
+      .boot-message pre {
+        margin: 16px 0;
+        padding: 12px;
+        border-radius: 10px;
+        background: #17251b;
+        color: #d1d5db;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .boot-message button {
+        padding: 10px 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #34d399;
+        color: #0b120d;
+        font-size: 15px;
+        font-weight: 600;
+      }
+    </style>
+
+    <!--
+      If the app fails to start (a script error, a blocked file, a network
+      problem), show what went wrong instead of an empty page.
+      This is a plain script so it runs even when the app bundle cannot.
+    -->
+    <script>
+      (function () {
+        var errors = [];
+
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event.target;
+            if (target && (target.src || target.href)) {
+              errors.push("Could not load " + (target.src || target.href));
+            } else {
+              errors.push(event.message || "Unknown error");
+            }
+          },
+          true,
+        );
+
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event.reason;
+          errors.push(
+            "Unhandled: " + ((reason && reason.message) || String(reason)),
+          );
+        });
+
+        function escapeHtml(text) {
+          return String(text).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+          });
+        }
+
+        // Used by the app's error boundary too.
+        window.showMoodifyStartupError = function (extra) {
+          if (extra) errors.push(extra);
+          var root = document.getElementById("root");
+          if (!root) return;
+
+          root.innerHTML =
+            '<div class="boot-message">' +
+            "<h1>Moodify couldn't start</h1>" +
+            "<p>Something stopped the page from loading. Try reloading, " +
+            "switching between Wi-Fi and mobile data, or turning off " +
+            "content blockers for this site.</p>" +
+            "<pre>" +
+            escapeHtml(
+              (errors.length ? errors.join("\n") : "No error was reported.") +
+                "\n\n" +
+                navigator.userAgent,
+            ) +
+            "</pre>" +
+            '<button onclick="location.reload()">Reload</button>' +
+            "</div>";
+        };
+
+        // If nothing has rendered after 10 seconds, show the message.
+        setTimeout(function () {
+          var root = document.getElementById("root");
+          if (root && !root.hasChildNodes()) {
+            window.showMoodifyStartupError();
+          }
+        }, 10000);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+
+    <noscript>
+      <div class="boot-message">
+        <h1>JavaScript is turned off</h1>
+        <p>
+          Moodify needs JavaScript. On iPhone, open Settings &gt; Apps &gt;
+          Safari &gt; Advanced and turn on JavaScript.
+        </p>
+      </div>
+    </noscript>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
