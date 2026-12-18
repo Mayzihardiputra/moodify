@@ -1,6 +1,7 @@
-// Set VITE_API_URL to use another backend, e.g. a local one.
+// Same-origin /api is forwarded to the Worker by Vercel (vercel.json)
+// and by the Vite dev server. Set VITE_API_URL to use another backend.
 const API_URL =
-  import.meta.env.VITE_API_URL || "https://moodify-api.eziee496.workers.dev/api";
+  import.meta.env.VITE_API_URL || "/api";
 
 const formatTrack = (track) => ({
   id: track.spotifyId,

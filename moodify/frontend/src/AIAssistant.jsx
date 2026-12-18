@@ -23,9 +23,10 @@ import {
   ThumbsDown,
 } from "lucide-react";
 
-// Set VITE_API_URL to use another backend, e.g. a local one.
+// Same-origin /api is forwarded to the Worker by Vercel (vercel.json)
+// and by the Vite dev server. Set VITE_API_URL to use another backend.
 const API_URL =
-  import.meta.env.VITE_API_URL || "https://moodify-api.eziee496.workers.dev/api";
+  import.meta.env.VITE_API_URL || "/api";
 const STORAGE_KEY = "moodify_chat_history";
 const FEEDBACK_STORAGE_KEY = "moodify_track_feedback";
 
