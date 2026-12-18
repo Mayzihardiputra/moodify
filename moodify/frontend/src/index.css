@@ -1,5 +1,35 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
 @import "tailwindcss";
+
+/* ==========================================
+   SAGE NIGHT DESIGN TOKENS
+   ========================================== */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+
+  /* Surfaces: green-tinted blacks, darkest to lightest */
+  --color-ink-950: #0b120d;
+  --color-ink-900: #101a13;
+  --color-ink-800: #16231a;
+  --color-ink-700: #1e2e22;
+
+  /* Brand greens */
+  --color-sage: #a9bd98;
+  --color-sage-soft: #c9d8b8;
+  --color-moss: #8fae86;
+
+  /* Favourites */
+  --color-rose: #cbb394;
+
+  /* Tertiary text: about 6:1 on ink-950 */
+  --color-fog: #8d9a8f;
+}
+
+/* ==========================================
+   BASE
+   ========================================== */
 
 * {
   box-sizing: border-box;
@@ -13,63 +43,122 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  font-family: "Inter", sans-serif;
-  background: #080611;
-  color: #ffffff;
+  font-family: var(--font-sans);
+  background: var(--color-ink-950);
+  color: #f4f4f5;
+  -webkit-font-smoothing: antialiased;
 }
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-button:focus-visible {
-  outline: 2px solid #a78bfa;
+:focus-visible {
+  outline: 2px solid var(--color-sage);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: #8b5cf6;
-  color: white;
+  background: rgba(169, 189, 152, 0.35);
+  color: #ffffff;
 }
 
-
-/* Smooth transitions */
-button {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Custom scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080611;
+  background: var(--color-ink-950);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #34244d;
+  background: #24352a;
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8054b8;
+  background: var(--color-moss);
 }
 
-/* Subtle selection */
-::selection {
-  background: rgba(168, 85, 247, 0.4);
-  color: white;
+/* ==========================================
+   EFFECTS
+   ========================================== */
+
+/* Faint grid behind the page, fading out towards the bottom. */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
 }
 
-/* Ambient animation */
-@keyframes ambient {
-  0%, 100% {
-    opacity: 0.4;
-    transform: scale(1);
+/* Text in the current mood colour (set via --mood). */
+.mood-text {
+  color: var(--mood, var(--color-sage));
+}
+
+/* Thin ring in the current mood colour. */
+.mood-ring {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mood, var(--color-sage)) 60%, transparent);
+}
+
+/* Small equaliser bars shown while a song is selected. */
+.equalizer {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.equalizer span {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--mood, var(--color-sage));
+  transform-origin: bottom;
+  animation: equalizer 0.9s ease-in-out infinite;
+}
+
+.equalizer span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.equalizer span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@keyframes equalizer {
+  0%,
+  100% {
+    transform: scaleY(0.3);
   }
   50% {
-    opacity: 0.7;
-    transform: scale(1.08);
+    transform: scaleY(1);
+  }
+}
+
+/* Hide scrollbars on horizontal chip rows. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

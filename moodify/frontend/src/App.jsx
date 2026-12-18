@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { searchMusic, getMoodRecommendations } from "./services/musicService";
 
@@ -10,13 +9,19 @@ import {
   Sparkles,
   Heart,
   Play,
-  MoreHorizontal,
   Clock3,
   ChevronRight,
   Headphones,
   ExternalLink,
   Bot,
   X,
+  Moon,
+  Waves,
+  Zap,
+  CloudRain,
+  Flame,
+  ArrowRight,
+  Music2,
 } from "lucide-react";
 
 import SearchPage from "./SearchPage";
@@ -39,28 +44,47 @@ const NAV_ITEMS = [
 // MOOD DATA
 // ==========================================
 
+// Every mood has its own colour. The page sets it as the CSS
+// variable --mood, so accents, glows and bars follow the chosen mood.
 const moods = [
   {
     name: "Dreamy",
-    color: "from-[#71866a] to-[#3d5945]",
+    hex: "#dcdfc8",
+    icon: Moon,
+    tagline: "floaty, hazy, late-night",
+    meters: { Energy: 35, Calmness: 70, Vibe: 88 },
   },
   {
     name: "Calm",
-    color: "from-[#4e8068] to-[#205341]",
+    hex: "#a9bfae",
+    icon: Waves,
+    tagline: "slow down, breathe out",
+    meters: { Energy: 20, Calmness: 92, Vibe: 74 },
   },
   {
     name: "Energized",
-    color: "from-[#a4b96f] to-[#5d8049]",
+    hex: "#bccf98",
+    icon: Zap,
+    tagline: "turn it up, no skips",
+    meters: { Energy: 94, Calmness: 18, Vibe: 86 },
   },
   {
     name: "Melancholy",
-    color: "from-[#526b62] to-[#293f38]",
+    hex: "#93a596",
+    icon: CloudRain,
+    tagline: "in your feels, that's okay",
+    meters: { Energy: 28, Calmness: 64, Vibe: 80 },
   },
   {
     name: "Soulful",
-    color: "from-[#999565] to-[#586744]",
+    hex: "#cbb394",
+    icon: Flame,
+    tagline: "warm vocals, deep grooves",
+    meters: { Energy: 52, Calmness: 58, Vibe: 92 },
   },
 ];
+
+const getMood = (name) => moods.find((mood) => mood.name === name) || moods[0];
 
 // ==========================================
 // KEYWORD SEARCH (used only if Moodify AI is unavailable)
@@ -89,28 +113,51 @@ const MOOD_PROMPTS = {
 };
 
 // ==========================================
-// ARTWORK COMPONENT
+// SMALL UI PIECES
 // ==========================================
 
-function Artwork({ color, emoji, image, size = "large" }) {
+function Artwork({ image, alt = "", size = "large" }) {
   return (
     <div
-      className={`group relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${
-        color || "from-[#607b58] to-[#17291f]"
-      } ${size === "large" ? "aspect-square w-full" : "h-12 w-12"}`}
+      className={`group relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-ink-800 ${
+        size === "large" ? "aspect-square w-full" : "h-12 w-12"
+      }`}
     >
       {image ? (
         <img
           src={image}
-          alt="Album artwork"
+          alt={alt}
+          loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
       ) : (
-        <span className="text-3xl">{emoji || "🎵"}</span>
+        <Music2
+          size={size === "large" ? 32 : 18}
+          className="text-zinc-600"
+          aria-hidden="true"
+        />
       )}
-
-      <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/10" />
     </div>
+  );
+}
+
+// Animated bars that show something is playing.
+function Equalizer() {
+  return (
+    <span className="equalizer" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+// Small uppercase label above section titles.
+function Eyebrow({ children }) {
+  return (
+    <p className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.25em] text-(--mood)">
+      {children}
+    </p>
   );
 }
 
@@ -300,6 +347,21 @@ export default function App() {
   // ========================================
 
   const recommendedSongs = songs;
+  const mood = getMood(selectedMood);
+
+  const pickMood = (name) => {
+    setSelectedMood(name);
+    setCustomMood("");
+    setMoodRequest({ type: "mood", value: name });
+  };
+
+  // Shared button styles.
+  const favoriteButtonClass = (song) =>
+    `rounded-full p-2 transition hover:scale-110 ${
+      isFavorite(song)
+        ? "text-rose"
+        : "text-zinc-500 hover:text-rose"
+    }`;
 
   // ========================================
   // RENDER
@@ -307,16 +369,21 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen bg-[#0b120d] text-white ${
+      style={{ "--mood": mood.hex }}
+      className={`min-h-screen bg-ink-950 text-zinc-100 ${
         currentSong ? "pb-44 lg:pb-28 xl:pb-0" : "pb-20 lg:pb-0"
       }`}
     >
-      {/* BACKGROUND EFFECT */}
+      {/* BACKGROUND: grid + glows in the mood colour */}
 
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#78906b]/10 blur-[130px]" />
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="bg-grid absolute inset-0" />
 
-        <div className="absolute right-0 top-40 h-96 w-96 rounded-full bg-[#526c50]/10 blur-[130px]" />
+        <div className="absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b from-(--mood)/[0.06] to-transparent transition-colors duration-700" />
+
       </div>
 
       <div className="relative mx-auto flex min-h-screen max-w-[1600px]">
@@ -324,39 +391,45 @@ export default function App() {
         {/* SIDEBAR */}
         {/* ================================== */}
 
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[#a7b99a]/10 px-7 py-8 lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.06] px-6 py-8 lg:flex">
           {/* LOGO */}
 
-          <div className="mb-14 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-green-600">
-              <AudioWaveform size={23} />
+          <div className="mb-12 flex items-center gap-3 px-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage text-ink-950">
+              <AudioWaveform size={22} strokeWidth={2.5} />
             </div>
 
-            <span className="text-2xl font-bold tracking-tight">
-              moodify<span className="text-emerald-400">.</span>
+            <span className="font-display text-2xl font-bold tracking-tight">
+              moodify<span className="text-sage">.</span>
             </span>
           </div>
 
-          <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
+          <p className="mb-4 px-3 font-display text-[10px] font-semibold uppercase tracking-[0.3em] text-fog">
             Discover
           </p>
 
           {/* NAVIGATION */}
 
-          <nav className="space-y-2">
+          <nav className="space-y-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const isActive = activeNav === item.name;
 
               return (
                 <button
                   key={item.name}
                   onClick={() => setActiveNav(item.name)}
-                  className={`flex w-full items-center gap-4 rounded-xl px-4 py-3 text-sm transition ${
-                    activeNav === item.name
-                      ? "bg-emerald-500/15 font-semibold text-emerald-300"
-                      : "text-gray-400 hover:bg-white/5 hover:text-white"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative flex w-full items-center gap-4 rounded-xl px-4 py-3 text-sm transition duration-200 ${
+                    isActive
+                      ? "bg-white/[0.06] font-semibold text-sage"
+                      : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
                   }`}
                 >
+                  {isActive && (
+                    <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-sage" />
+                  )}
+
                   <Icon size={19} />
                   {item.name}
                 </button>
@@ -366,16 +439,24 @@ export default function App() {
 
           {/* SIDEBAR CARD */}
 
-          <div className="mt-auto rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-500/15 to-green-500/5 p-5">
-            <Sparkles className="mb-3 text-emerald-300" size={22} />
+          <div className="relative mt-auto overflow-hidden rounded-2xl border border-white/[0.08] bg-ink-900 p-5">
 
-            <h3 className="mb-2 text-sm font-semibold">
+            <Sparkles className="relative mb-3 text-moss" size={22} />
+
+            <h3 className="relative mb-1.5 font-display text-base font-bold">
               Music meets mood.
             </h3>
 
-            <p className="text-xs leading-5 text-gray-400">
-              Let your feelings guide your next listening experience.
+            <p className="relative text-xs leading-5 text-zinc-400">
+              Tell the AI how you feel. It finds the soundtrack.
             </p>
+
+            <button
+              onClick={() => setActiveNav("AI Assistant")}
+              className="relative mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-moss transition hover:gap-2.5"
+            >
+              Try Moodify AI <ArrowRight size={14} />
+            </button>
           </div>
         </aside>
 
@@ -383,51 +464,66 @@ export default function App() {
         {/* MAIN CONTENT */}
         {/* ================================== */}
 
-        <main className="min-w-0 flex-1 px-5 py-7 sm:px-8 lg:px-10">
+        <main className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
           {/* HEADER */}
 
           <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 lg:hidden">
-              <AudioWaveform className="text-emerald-400" size={27} />
-              <span className="text-xl font-bold">moodify.</span>
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sage text-ink-950">
+                <AudioWaveform size={20} strokeWidth={2.5} />
+              </div>
+
+              <span className="font-display text-xl font-bold tracking-tight">
+                moodify<span className="text-sage">.</span>
+              </span>
             </div>
 
             {/* TOP NAVIGATION */}
 
-            <div className="hidden items-center gap-2 rounded-full border border-[#a7b99a]/15 bg-[#1b2b20]/75 p-1 sm:flex">
-              {["Listen now", "Moods", "Library", "Radio"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => {
-                    if (tab === "Library") {
-                      setActiveNav("Your library");
-                    } else {
-                      setActiveNav(
-                        tab === "Moods" || tab === "Radio" ? "Listen now" : tab,
-                      );
-                    }
-                  }}
-                  className={`rounded-full px-5 py-2 text-xs transition ${
-                    activeNav === tab ||
-                    (tab === "Library" && activeNav === "Your library")
-                      ? "bg-white text-gray-900"
-                      : "text-gray-400 hover:text-white"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-ink-900/80 p-1 backdrop-blur sm:flex">
+              {["Listen now", "Moods", "Library", "Radio"].map((tab) => {
+                const isActive =
+                  activeNav === tab ||
+                  (tab === "Library" && activeNav === "Your library");
+
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => {
+                      if (tab === "Library") {
+                        setActiveNav("Your library");
+                      } else {
+                        setActiveNav(
+                          tab === "Moods" || tab === "Radio"
+                            ? "Listen now"
+                            : tab,
+                        );
+                      }
+                    }}
+                    className={`rounded-full px-5 py-2 text-xs font-medium transition duration-200 ${
+                      isActive
+                        ? "bg-sage text-ink-950"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
             </div>
 
             {/* USER ACTIONS */}
 
             <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 rounded-full border border-[#a7b99a]/15 bg-[#1b2b20]/75 px-4 py-2 text-xs text-gray-300 hover:bg-[#9caf8d]/10">
-                <Sparkles size={14} className="text-emerald-400" />
+              <button
+                onClick={() => setActiveNav("AI Assistant")}
+                className="flex items-center gap-2 rounded-full border border-moss/40 bg-moss/10 px-4 py-2 text-xs font-medium text-zinc-100 transition hover:border-moss hover:bg-moss/20"
+              >
+                <Sparkles size={14} className="text-moss" />
                 Mood sync
               </button>
 
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#b7c8a5] to-[#49634b] text-xs font-bold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sage font-display text-xs font-bold text-ink-950">
                 M
               </div>
             </div>
@@ -438,135 +534,123 @@ export default function App() {
           {/* ================================== */}
 
           {activeNav === "AI Assistant" ? (
-            /* AI ASSISTANT PAGE */
-
             <AIAssistant
               onSelectSong={playSong}
               onToggleFavorite={toggleFavorite}
               isFavorite={isFavorite}
             />
           ) : activeNav === "Search" ? (
-            /* SEARCH PAGE */
-
             <SearchPage songs={songs} onSelectSong={playSong} />
           ) : activeNav === "Your library" ? (
             /* ================================== */
             /* YOUR LIBRARY PAGE */
             /* ================================== */
 
-            <section className="animate-in fade-in duration-500">
-              {/* LIBRARY HEADER */}
-
+            <section>
               <div className="mb-9">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                  Your personal collection
-                </p>
+                <Eyebrow>Your personal collection</Eyebrow>
 
-                <h1 className="text-3xl font-semibold sm:text-4xl">
-                  Your <span className="text-emerald-300">library.</span>
+                <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+                  Your <span className="mood-text">library.</span>
                 </h1>
 
-                <p className="mt-3 text-sm text-gray-500">
+                <p className="mt-3 text-sm text-zinc-400">
                   Your favorite sounds, all in one place.
                 </p>
               </div>
 
-              {/* FAVORITES HEADER */}
-
-              <div className="mb-6 flex items-center justify-between">
+              <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold">Favorite songs</h2>
+                  <h2 className="font-display text-xl font-bold">
+                    Favorite songs
+                  </h2>
 
-                  <p className="mt-1 text-xs text-gray-500">
-                    {favorites.length} songs saved
+                  <p className="mt-1 text-xs text-fog">
+                    {favorites.length}{" "}
+                    {favorites.length === 1 ? "song" : "songs"} saved
                   </p>
                 </div>
 
-                <Heart size={21} className="text-pink-400" />
+                <Heart
+                  size={22}
+                  className="text-rose"
+                  fill="currentColor"
+                  aria-hidden="true"
+                />
               </div>
 
-              {/* FAVORITES LIST */}
-
               {favorites.length > 0 ? (
-                <div className="space-y-3">
-                  {favorites.map((song) => (
+                <div className="space-y-2.5">
+                  {favorites.map((song, index) => (
                     <div
                       key={song.id}
-                      className="group flex items-center gap-4 rounded-xl border border-[#a7b99a]/10 bg-[#17251b]/70 p-3 transition hover:border-emerald-400/30 hover:bg-[#263a2a]"
+                      className="group flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-ink-900/80 p-2.5 pr-3 transition duration-200 hover:border-(--mood)/50 hover:bg-ink-800"
                     >
-                      {/* SONG INFORMATION */}
+                      <span className="hidden w-6 text-center font-display text-sm text-fog sm:block">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
 
                       <button
                         onClick={() => playSong(song)}
-                        className="flex min-w-0 flex-1 items-center gap-4 text-left"
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
                       >
-                        {song.albumImage ? (
-                          <img
-                            src={song.albumImage}
-                            alt={song.album || song.title}
-                            className="h-14 w-14 shrink-0 rounded-xl object-cover"
-                          />
-                        ) : (
-                          <div
-                            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${
-                              song.color || "from-[#607b58] to-[#17291f]"
-                            } text-2xl`}
-                          >
-                            {song.emoji || "🎵"}
-                          </div>
-                        )}
+                        <Artwork
+                          image={song.albumImage}
+                          alt={song.album || song.title}
+                          size="small"
+                        />
 
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold">
                             {song.title}
                           </p>
 
-                          <p className="mt-1 text-xs text-gray-500">
-                            {song.artist} · {song.mood}
+                          <p className="mt-0.5 truncate text-xs text-fog">
+                            {song.artist}
+                            {song.mood ? ` · ${song.mood}` : ""}
                           </p>
                         </div>
                       </button>
 
-                      {/* REMOVE FAVORITE */}
-
                       <button
                         onClick={() => toggleFavorite(song)}
-                        className="p-2 text-pink-400 transition hover:scale-110"
+                        className={favoriteButtonClass(song)}
                         title="Remove from favorites"
+                        aria-label={`Remove ${song.title} from favorites`}
                       >
-                        <Heart size={19} fill="currentColor" />
+                        <Heart size={18} fill="currentColor" />
                       </button>
-
-                      {/* PLAY SONG */}
 
                       <button
                         onClick={() => playSong(song)}
-                        className="p-2 text-gray-400 transition hover:text-white"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage text-ink-950 transition hover:scale-105"
                         title="Play in Moodify"
+                        aria-label={`Play ${song.title}`}
                       >
-                        <Play size={18} fill="currentColor" />
+                        <Play size={16} fill="currentColor" />
                       </button>
                     </div>
                   ))}
                 </div>
               ) : (
-                /* EMPTY STATE */
+                <div className="rounded-3xl border border-dashed border-white/10 bg-ink-900/60 px-5 py-16 text-center">
+                  <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose/10">
+                    <Heart size={30} className="text-rose" />
+                  </div>
 
-                <div className="rounded-2xl border border-[#a7b99a]/10 bg-[#17251b]/70 px-5 py-16 text-center">
-                  <Heart size={38} className="mx-auto mb-4 text-gray-600" />
+                  <h3 className="font-display text-lg font-bold">
+                    No favorites yet
+                  </h3>
 
-                  <h3 className="font-semibold">No favorites yet</h3>
-
-                  <p className="mx-auto mt-2 max-w-xs text-sm text-gray-500">
-                    Discover music and tap the heart icon to save your favorite
-                    songs here.
+                  <p className="mx-auto mt-2 max-w-xs text-sm text-zinc-400">
+                    Tap the heart on any song and it lands here.
                   </p>
 
                   <button
                     onClick={() => setActiveNav("Listen now")}
-                    className="mt-6 rounded-full bg-emerald-500/20 px-5 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/30"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-sage px-5 py-3 text-sm font-semibold text-ink-950 transition"
                   >
-                    Discover music
+                    Discover music <ArrowRight size={16} />
                   </button>
                 </div>
               )}
@@ -577,21 +661,23 @@ export default function App() {
             /* ================================== */
 
             <>
-              {/* GREETING */}
+              {/* HERO */}
 
               <section className="mb-10">
-                <p className="mb-2 text-sm text-gray-400">
-                  ✦ Your space, your sound
+                <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-(--mood)" />
+                  {mood.tagline}
                 </p>
 
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                <h1 className="font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl">
                   Tonight feels{" "}
-                  <span className="bg-gradient-to-r from-[#d0ddc2] to-[#91aa86] bg-clip-text text-transparent">
-                    {selectedMood.toLowerCase()}.
+                  <br />
+                  <span className="mood-text">
+                    {selectedMood.toLowerCase()}
                   </span>
                 </h1>
 
-                <p className="mt-3 text-sm text-gray-500">
+                <p className="mt-4 max-w-md text-sm text-zinc-400 sm:text-base">
                   Find the soundtrack that feels like you.
                 </p>
               </section>
@@ -599,62 +685,61 @@ export default function App() {
               {/* CUSTOM MOOD SEARCH */}
 
               <section className="mb-10">
-                <div className="mb-4">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                    YOUR MOOD, YOUR WORDS
-                  </p>
-
-                  <h2 className="text-xl font-semibold">
-                    Tell us how you're feeling.
-                  </h2>
-
-                  <p className="mt-2 text-sm text-gray-500">
-                    Describe your mood and we'll find a soundtrack for it.
-                  </p>
-                </div>
-
                 <form
                   onSubmit={handleMoodSearch}
-                  className="rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-500/[0.09] to-green-500/[0.04] p-3 shadow-lg shadow-emerald-950/10 sm:p-4"
+                  className="group/form rounded-2xl border border-white/10 bg-ink-900/80 p-2 backdrop-blur transition duration-300 focus-within:border-(--mood)/70"
                 >
-                  <textarea
-                    value={moodInput}
-                    onChange={(event) => setMoodInput(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.shiftKey) {
-                        event.preventDefault();
-                        handleMoodSearch(event);
-                      }
-                    }}
-                    rows={2}
-                    maxLength={180}
-                    placeholder="e.g. I'm feeling lonely and need comforting music..."
-                    className="w-full resize-none bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-gray-600"
-                  />
+                  <div className="flex items-start gap-3 px-3 pt-3">
+                    <span
+                      className="mt-0.5 font-display text-lg font-bold text-(--mood)"
+                      aria-hidden="true"
+                    >
+                      &gt;
+                    </span>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#a7b99a]/10 pt-3">
-                    <span className="text-[11px] text-gray-500">
-                      Press Enter to search · {moodInput.length}/180
+                    <label htmlFor="mood-input" className="sr-only">
+                      Describe your mood
+                    </label>
+
+                    <textarea
+                      id="mood-input"
+                      value={moodInput}
+                      onChange={(event) => setMoodInput(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                          event.preventDefault();
+                          handleMoodSearch(event);
+                        }
+                      }}
+                      rows={2}
+                      maxLength={180}
+                      placeholder="how are you feeling rn? e.g. lagi kangen rumah, pengen lagu yang hangat"
+                      className="w-full resize-none bg-transparent text-base text-white outline-none placeholder:text-zinc-500 sm:text-sm"
+                    />
+                  </div>
+
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-fog">
+                      <Sparkles size={12} className="text-moss" />
+                      AI mood match · {moodInput.length}/180
                     </span>
 
                     <button
                       type="submit"
                       disabled={!moodInput.trim() || loadingSongs}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-sage px-5 py-2.5 text-sm font-semibold text-ink-950 transition duration-200 hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:shadow-none"
                     >
-                      <Sparkles size={15} />
                       Find my mood
+                      <ArrowRight size={16} />
                     </button>
                   </div>
                 </form>
 
                 {customMood && (
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="text-gray-500">
-                      Searching music for:
-                    </span>
+                    <span className="text-fog">Vibe check:</span>
 
-                    <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-emerald-200">
+                    <span className="rounded-full border border-(--mood)/40 bg-(--mood)/10 px-3 py-1.5 text-zinc-100">
                       "{customMood}"
                     </span>
 
@@ -665,9 +750,9 @@ export default function App() {
                         setMoodRequest({ type: "mood", value: selectedMood });
                         setMoodInput("");
                       }}
-                      className="text-gray-500 transition hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-zinc-400 transition hover:bg-white/5 hover:text-white"
                     >
-                      Clear
+                      <X size={13} /> Clear
                     </button>
                   </div>
                 )}
@@ -676,55 +761,50 @@ export default function App() {
               {/* MOOD SELECTOR */}
 
               <section className="mb-11">
-                <div className="mb-5 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">Pick a mood</h2>
+                <div className="mb-4 flex items-end justify-between">
+                  <h2 className="font-display text-xl font-bold">
+                    Pick a mood
+                  </h2>
 
-                  <span className="text-xs text-gray-500">
-                    Explore your feelings
-                  </span>
+                  <span className="text-xs text-fog sm:hidden">swipe →</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                  {moods.map((mood) => (
-                    <button
-                      key={mood.name}
-                      onClick={() => {
-                        setSelectedMood(mood.name);
-                        setCustomMood("");
-                        setMoodRequest({ type: "mood", value: mood.name });
-                      }}
-                      className={`relative overflow-hidden rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 ${
-                        selectedMood === mood.name
-                          ? "border-white/60 ring-2 ring-[#a9bd98]/35"
-                          : "border-[#a7b99a]/15 hover:border-[#b7c8a5]/40"
-                      } bg-gradient-to-br ${mood.color}`}
-                    >
-                      <span className="text-2xl">{mood.emoji}</span>
+                <div className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                  {moods.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = selectedMood === item.name;
 
-                      <p className="mt-4 text-sm font-semibold">
-                        {mood.name}
-                      </p>
-
-                      {selectedMood === mood.name && (
-                        <span className="absolute right-3 top-3 rounded-full bg-white px-2 py-1 text-[9px] font-bold text-gray-900">
-                          SELECTED
-                        </span>
-                      )}
-                    </button>
-                  ))}
+                    return (
+                      <button
+                        key={item.name}
+                        onClick={() => pickMood(item.name)}
+                        aria-pressed={isActive}
+                        style={{ "--chip": item.hex }}
+                        className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 font-display text-sm font-semibold transition duration-200 ${
+                          isActive
+                            ? "border-transparent bg-(--chip) text-ink-950"
+                            : "border-white/10 bg-ink-900/80 text-zinc-300 hover:border-(--chip) hover:text-white"
+                        }`}
+                      >
+                        <Icon
+                          size={16}
+                          className={isActive ? "" : "text-(--chip)"}
+                        />
+                        {item.name}
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
 
               {/* RECOMMENDATIONS */}
 
               <section className="mb-10">
-                <div className="mb-5 flex items-center justify-between">
-                  <div>
-                    <p className="mb-1 text-xs font-semibold tracking-wider text-emerald-300">
-                      MADE FOR YOUR MOOD
-                    </p>
+                <div className="mb-5 flex items-end justify-between gap-4">
+                  <div className="min-w-0">
+                    <Eyebrow>Made for your mood</Eyebrow>
 
-                    <h2 className="text-lg font-semibold">
+                    <h2 className="truncate font-display text-xl font-bold sm:text-2xl">
                       {customMood
                         ? `Music for "${customMood}"`
                         : `For a ${selectedMood.toLowerCase()} moment`}
@@ -733,95 +813,114 @@ export default function App() {
 
                   <button
                     onClick={() => setActiveNav("Search")}
-                    className="flex items-center gap-1 text-xs text-gray-400 transition hover:text-white"
+                    className="flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs text-zinc-400 transition hover:bg-white/5 hover:text-white"
                   >
                     See all
                     <ChevronRight size={15} />
                   </button>
                 </div>
 
-                {/* LOADING / ERROR / SONG GRID */}
-
                 {loadingSongs ? (
-                  <p className="col-span-full py-12 text-center text-sm text-gray-400">
-                    Discovering music for your mood...
-                  </p>
+                  /* Skeleton cards while the AI is picking songs */
+                  <div
+                    className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5"
+                    aria-busy="true"
+                    aria-label="Finding songs for your mood"
+                  >
+                    {Array.from({ length: 8 }).map((_, index) => (
+                      <div key={index} className="animate-pulse">
+                        <div className="mb-3 aspect-square rounded-2xl bg-ink-800" />
+                        <div className="mb-2 h-3.5 w-3/4 rounded bg-ink-800" />
+                        <div className="h-3 w-1/2 rounded bg-ink-800/70" />
+                      </div>
+                    ))}
+                  </div>
                 ) : musicError ? (
-                  <p className="col-span-full py-12 text-center text-sm text-red-400">
+                  <p className="rounded-2xl border border-red-400/20 bg-red-400/5 py-10 text-center text-sm text-red-300">
                     {musicError}
                   </p>
                 ) : recommendedSongs.length > 0 ? (
-                  <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-                    {recommendedSongs.map((song) => (
-                      <div key={song.id} className="group min-w-0">
-                        <button
-                          onClick={() => playSong(song)}
-                          className="block w-full text-left"
-                        >
-                          <div className="relative mb-3 overflow-hidden rounded-2xl border border-[#a7b99a]/10 bg-[#17251b]/70 p-1 transition duration-300 hover:-translate-y-2 hover:border-emerald-400/40 hover:shadow-xl hover:shadow-emerald-900/20">
-                            <Artwork
-                              color={song.color}
-                              emoji={song.emoji}
-                              image={song.albumImage}
-                            />
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
+                    {recommendedSongs.map((song) => {
+                      const isPlaying = currentSong?.id === song.id;
 
-                            <div className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-white text-gray-900 opacity-0 shadow-xl transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                              <Play size={18} fill="currentColor" />
-                            </div>
-                          </div>
-                        </button>
-
-                        <div className="flex items-center justify-between gap-2">
+                      return (
+                        <div key={song.id} className="group min-w-0">
                           <button
                             onClick={() => playSong(song)}
-                            className="min-w-0 truncate text-left text-sm font-semibold text-white transition hover:text-emerald-300"
+                            className="block w-full text-left"
+                            aria-label={`Play ${song.title} by ${song.artist}`}
                           >
-                            {song.title}
+                            <div
+                              className={`relative mb-3 overflow-hidden rounded-2xl border bg-ink-900 p-1 transition duration-300 group-hover:-translate-y-1.5 group-hover:border-(--mood)/70 group-hover:shadow-[0_12px_40px_-12px_var(--mood)] ${
+                                isPlaying
+                                  ? "border-(--mood)"
+                                  : "border-white/[0.06]"
+                              }`}
+                            >
+                              <Artwork
+                                image={song.albumImage}
+                                alt={song.album || song.title}
+                              />
+
+                              <div
+                                className={`absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-sage text-ink-950 transition duration-300 ${
+                                  isPlaying
+                                    ? "opacity-100"
+                                    : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                                }`}
+                              >
+                                {isPlaying ? (
+                                  <Equalizer />
+                                ) : (
+                                  <Play size={18} fill="currentColor" />
+                                )}
+                              </div>
+                            </div>
                           </button>
 
-                          <div className="flex shrink-0 items-center gap-2">
-                            {song.mood === selectedMood && (
-                              <Sparkles
-                                size={13}
-                                className="text-emerald-400"
-                              />
-                            )}
+                          <div className="flex items-start justify-between gap-1">
+                            <button
+                              onClick={() => playSong(song)}
+                              className={`min-w-0 truncate text-left text-sm font-semibold transition hover:text-(--mood) ${
+                                isPlaying ? "text-(--mood)" : "text-white"
+                              }`}
+                            >
+                              {song.title}
+                            </button>
 
                             <button
                               onClick={() => toggleFavorite(song)}
-                              className={`transition hover:scale-110 ${
-                                isFavorite(song)
-                                  ? "text-pink-400"
-                                  : "text-gray-600 hover:text-pink-400"
-                              }`}
+                              className={`-mr-2 -mt-1.5 ${favoriteButtonClass(song)}`}
                               title={
                                 isFavorite(song)
                                   ? "Remove from favorites"
                                   : "Add to favorites"
                               }
+                              aria-label={
+                                isFavorite(song)
+                                  ? `Remove ${song.title} from favorites`
+                                  : `Add ${song.title} to favorites`
+                              }
                             >
                               <Heart
-                                size={15}
+                                size={16}
                                 fill={
                                   isFavorite(song) ? "currentColor" : "none"
                                 }
                               />
                             </button>
                           </div>
+
+                          <p className="truncate text-xs text-fog">
+                            {song.artist}
+                          </p>
                         </div>
-
-                        <p className="mt-1 truncate text-xs text-gray-500">
-                          {song.artist}
-                        </p>
-
-                        <p className="mt-2 text-[10px] uppercase tracking-wider text-gray-600">
-                          {song.mood}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
-                  <p className="col-span-full py-12 text-center text-sm text-gray-400">
+                  <p className="py-12 text-center text-sm text-zinc-400">
                     No music found for this mood.
                   </p>
                 )}
@@ -831,41 +930,45 @@ export default function App() {
 
               <section className="mb-28">
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">Jump back in</h2>
+                  <h2 className="font-display text-xl font-bold">
+                    Jump back in
+                  </h2>
 
-                  <Clock3 size={17} className="text-gray-500" />
+                  <Clock3 size={17} className="text-fog" aria-hidden="true" />
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   {loadingSongs ? (
-                    <p className="col-span-full py-6 text-sm text-gray-500">
-                      Loading your music...
-                    </p>
+                    <>
+                      <div className="h-[72px] animate-pulse rounded-2xl bg-ink-900" />
+                      <div className="h-[72px] animate-pulse rounded-2xl bg-ink-900" />
+                    </>
                   ) : (
                     songs.slice(0, 2).map((song) => (
                       <button
                         key={song.id}
                         onClick={() => playSong(song)}
-                        className="flex items-center gap-3 rounded-xl border border-[#a7b99a]/10 bg-[#1b2b20]/75 p-3 text-left transition hover:bg-[#263a2a]"
+                        className="group flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-ink-900/80 p-3 text-left transition duration-200 hover:border-(--mood)/50 hover:bg-ink-800"
                       >
                         <Artwork
-                          color={song.color}
-                          emoji={song.emoji}
                           image={song.albumImage}
+                          alt={song.album || song.title}
                           size="small"
                         />
 
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">
+                          <p className="truncate text-sm font-semibold">
                             {song.title}
                           </p>
 
-                          <p className="mt-1 truncate text-xs text-gray-500">
+                          <p className="mt-0.5 truncate text-xs text-fog">
                             {song.artist}
                           </p>
                         </div>
 
-                        <Play size={16} className="text-gray-400" />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-zinc-300 transition group-hover:border-transparent group-hover:bg-sage group-hover:text-ink-950">
+                          <Play size={14} fill="currentColor" />
+                        </span>
                       </button>
                     ))
                   )}
@@ -879,16 +982,13 @@ export default function App() {
         {/* NOW PLAYING PANEL */}
         {/* ================================== */}
 
-        <aside className="hidden w-[310px] shrink-0 border-l border-[#a7b99a]/10 px-6 py-8 xl:flex xl:flex-col">
-          <div className="mb-7 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Now playing</h2>
-
-            <button className="text-gray-500 hover:text-white">
-              <MoreHorizontal size={20} />
-            </button>
+        <aside className="sticky top-0 hidden h-screen w-[320px] shrink-0 overflow-y-auto border-l border-white/[0.06] px-6 py-8 xl:flex xl:flex-col">
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="flex items-center gap-2.5 font-display text-sm font-bold uppercase tracking-[0.2em]">
+              {currentSong && <Equalizer />}
+              Now playing
+            </h2>
           </div>
-
-          {/* CURRENT SONG */}
 
           {currentSong ? (
             <>
@@ -897,23 +997,24 @@ export default function App() {
               <div className="mt-5">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-lg font-semibold">
+                    <h3 className="truncate font-display text-lg font-bold">
                       {currentSong.title}
                     </h3>
 
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-0.5 truncate text-xs text-zinc-400">
                       {currentSong.artist}
                     </p>
                   </div>
 
                   <button
                     onClick={() => toggleFavorite(currentSong)}
-                    className={`shrink-0 transition hover:scale-110 ${
-                      isFavorite(currentSong)
-                        ? "text-pink-400"
-                        : "text-gray-400 hover:text-pink-400"
-                    }`}
+                    className={`shrink-0 ${favoriteButtonClass(currentSong)}`}
                     title={
+                      isFavorite(currentSong)
+                        ? "Remove from favorites"
+                        : "Add to favorites"
+                    }
+                    aria-label={
                       isFavorite(currentSong)
                         ? "Remove from favorites"
                         : "Add to favorites"
@@ -930,54 +1031,60 @@ export default function App() {
                   href={currentSong.spotifyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/25"
+                  className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-medium text-zinc-200 transition hover:border-sage/60 hover:text-sage"
                 >
                   <ExternalLink size={16} />
-                  Listen on Spotify
+                  Open in Spotify
                 </a>
               </div>
             </>
           ) : (
-            <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-[#a7b99a]/15 bg-[#17251b]/70 text-center">
-              <Headphones size={38} className="mb-3 text-emerald-400" />
+            <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-ink-900/60 text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-(--mood)/15">
+                <Headphones size={28} className="text-(--mood)" />
+              </div>
 
-              <p className="text-sm font-medium">Nothing playing yet</p>
+              <p className="font-display text-sm font-bold">
+                Nothing playing yet
+              </p>
 
-              <p className="mt-2 text-xs text-gray-500">
-                Discover a song to get started.
+              <p className="mt-1.5 max-w-[12rem] text-xs text-fog">
+                Tap any song to start listening right here.
               </p>
             </div>
           )}
 
-          {/* MOOD ANALYSIS */}
+          {/* MOOD METER */}
 
-          <div className="mt-8 rounded-2xl border border-[#a7b99a]/10 bg-[#17251b]/70 p-4">
-            <div className="mb-4 flex items-center gap-2">
-              <Sparkles size={15} className="text-emerald-300" />
+          <div className="mt-8 rounded-2xl border border-white/[0.06] bg-ink-900/80 p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <mood.icon size={15} className="text-(--mood)" />
 
-              <p className="text-xs font-semibold">Mood analysis</p>
+              <p className="font-display text-xs font-bold uppercase tracking-[0.2em]">
+                Mood meter
+              </p>
             </div>
 
-            <p className="mb-4 text-xs leading-5 text-gray-400">
+            <p className="mb-4 text-xs leading-5 text-zinc-400">
               {customMood
-                ? `Based on your description, we're exploring a ${selectedMood.toLowerCase()} atmosphere.`
-                : `Your current selection is creating a ${selectedMood.toLowerCase()} atmosphere.`}
+                ? `Based on your words, this is a ${selectedMood.toLowerCase()} kind of moment.`
+                : `Your ${selectedMood.toLowerCase()} mix, by the numbers.`}
             </p>
 
             <div className="space-y-3">
-              {["Energy", "Calmness", "Vibe"].map((label, i) => (
+              {Object.entries(mood.meters).map(([label, value]) => (
                 <div key={label}>
-                  <div className="mb-1 flex justify-between text-[10px] text-gray-400">
+                  <div className="mb-1.5 flex justify-between text-[11px] text-zinc-400">
                     <span>{label}</span>
-                    <span>{[34, 72, 82][i]}%</span>
+                    <span className="font-display font-semibold text-zinc-200">
+                      {value}%
+                    </span>
                   </div>
 
-                  <div className="h-1 rounded-full bg-[#9caf8d]/10">
+                  <div className="h-1.5 rounded-full bg-white/[0.06]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#b9c9a8] to-[#6f8b70]"
-                      style={{
-                        width: `${[34, 72, 82][i]}%`,
-                      }}
+                      className="h-full rounded-full bg-(--mood) transition-[width] duration-700"
+                      style={{ width: `${value}%` }}
                     />
                   </div>
                 </div>
@@ -985,13 +1092,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* BOTTOM PLAYER */}
-
-          <div className="mt-auto flex items-center justify-between border-t border-[#a7b99a]/10 pt-5 text-gray-500">
-            <div className="flex items-center gap-2 text-xs">
-              <Headphones size={16} />
-              Listening space
-            </div>
+          <div className="mt-auto flex items-center gap-2 border-t border-white/[0.06] pt-5 text-xs text-fog">
+            <Headphones size={15} />
+            Listening space
           </div>
         </aside>
       </div>
@@ -1001,21 +1104,19 @@ export default function App() {
       {/* ================================== */}
 
       <div
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#a7b99a]/15 bg-[#0b120d]/95 backdrop-blur xl:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-950/[0.97] backdrop-blur-xl xl:hidden ${
           currentSong ? "" : "lg:hidden"
         }`}
       >
-        {/* PLAYER (below xl) */}
-
         {currentSong && !isWideScreen && (
-          <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2">
+          <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 pt-2 lg:pb-2">
             <div className="min-w-0 flex-1">
               <SpotifyPlayer song={currentSong} compact />
             </div>
 
             <button
               onClick={() => setCurrentSong(null)}
-              className="shrink-0 rounded-lg p-2 text-gray-400 transition hover:bg-white/5 hover:text-white"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-white/5 hover:text-white"
               title="Close player"
               aria-label="Close player"
             >
@@ -1023,8 +1124,6 @@ export default function App() {
             </button>
           </div>
         )}
-
-        {/* NAVIGATION (below lg, where the sidebar is hidden) */}
 
         <nav
           aria-label="Main navigation"
@@ -1042,12 +1141,16 @@ export default function App() {
                   window.scrollTo({ top: 0 });
                 }}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] transition ${
+                className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] transition duration-200 ${
                   isActive
-                    ? "font-semibold text-emerald-300"
-                    : "text-gray-400 hover:text-white"
+                    ? "font-semibold text-sage"
+                    : "text-zinc-400 hover:text-white"
                 }`}
               >
+                {isActive && (
+                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-sage" />
+                )}
+
                 <Icon size={20} />
                 {item.shortName}
               </button>

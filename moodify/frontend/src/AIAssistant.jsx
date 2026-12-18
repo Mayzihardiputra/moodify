@@ -61,11 +61,11 @@ const suggestions = [
 
 // MOOD COLORS
 const moodColors = {
-  Dreamy: "text-[#c5d2b7] bg-[#71866a]/15 border-[#a9bd98]/25",
-  Calm: "text-[#b8d0bd] bg-[#4e8068]/15 border-[#83ad91]/25",
-  Energized: "text-[#d4dca9] bg-[#879b5e]/15 border-[#b4c58a]/25",
-  Melancholy: "text-[#b4c6bb] bg-[#526b62]/20 border-[#829b8d]/25",
-  Soulful: "text-[#d0cda5] bg-[#999565]/15 border-[#b9b58a]/25",
+  Dreamy: "text-[#dcdfc8] bg-[#dcdfc8]/10 border-[#dcdfc8]/30",
+  Calm: "text-[#a9bfae] bg-[#a9bfae]/10 border-[#a9bfae]/30",
+  Energized: "text-[#bccf98] bg-[#bccf98]/10 border-[#bccf98]/30",
+  Melancholy: "text-[#93a596] bg-[#93a596]/10 border-[#93a596]/30",
+  Soulful: "text-[#cbb394] bg-[#cbb394]/10 border-[#cbb394]/30",
 };
 
 // CREATE SESSION
@@ -535,26 +535,26 @@ export default function AIAssistant({
   };
 
   return (
-    <div className="relative mx-auto flex h-[calc(100vh-120px)] min-h-[650px] w-full max-w-7xl overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111a13] shadow-2xl shadow-black/20">
+    <div className="relative mx-auto flex h-[calc(100vh-120px)] min-h-[650px] w-full max-w-7xl overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-900 shadow-2xl shadow-black/20">
 
       {/* SIDEBAR */}
-      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-white/[0.07] bg-[#17241a] md:flex">
+      <aside className="hidden w-[250px] shrink-0 flex-col border-r border-white/[0.07] bg-ink-900/60 md:flex">
 
         {/* SIDEBAR HEADER */}
         <div className="border-b border-white/[0.07] p-5">
 
           <div className="mb-5 flex items-center gap-3">
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#a9bd98] to-[#536b50]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage text-ink-950">
               <Music2 size={20} className="text-white" />
             </div>
 
             <div>
-              <h2 className="text-sm font-bold text-white">
+              <h2 className="font-display text-sm font-bold text-white">
                 Moodify
               </h2>
 
-              <p className="text-[10px] text-gray-500">
+              <p className="text-[10px] text-fog">
                 Your personal music space
               </p>
             </div>
@@ -565,7 +565,7 @@ export default function AIAssistant({
             type="button"
             onClick={startNewConversation}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#a9bd98] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#a9bd98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-sage px-4 py-3 text-xs font-semibold text-white transition hover:bg-sage disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus size={16} />
             New Conversation
@@ -577,11 +577,11 @@ export default function AIAssistant({
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
 
           <div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-fog">
               Recent conversations
             </span>
 
-            <span className="ml-2 rounded-full bg-white/[0.06] px-2 py-1 text-[10px] text-gray-400">
+            <span className="ml-2 rounded-full bg-white/[0.06] px-2 py-1 text-[10px] text-zinc-400">
               {sessions.length}
             </span>
           </div>
@@ -590,7 +590,7 @@ export default function AIAssistant({
             type="button"
             onClick={clearAllConversations}
             disabled={loading || sessions.length === 0}
-            className="text-[10px] font-medium text-gray-500 transition hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30"
+            className="text-[10px] font-medium text-fog transition hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30"
             title="Clear all conversations"
           >
             Clear all
@@ -613,7 +613,7 @@ export default function AIAssistant({
                 key={session.id}
                 className={`group rounded-xl border transition ${
                   active
-                    ? "border-[#a9bd98]/20 bg-[#a9bd98]/10"
+                    ? "border-sage/20 bg-sage/10"
                     : "border-transparent hover:bg-white/[0.04]"
                 }`}
               >
@@ -638,14 +638,14 @@ export default function AIAssistant({
                             cancelRename();
                           }
                         }}
-                        className="min-w-0 flex-1 rounded-lg border border-[#a9bd98]/30 bg-[#111a13] px-2 py-2 text-xs text-white outline-none"
+                        className="min-w-0 flex-1 rounded-lg border border-sage/30 bg-ink-900 px-2 py-2 text-xs text-white outline-none"
                       />
 
                       <button
                         type="button"
                         onClick={() => saveRename(session.id)}
                         disabled={!editTitle.trim()}
-                        className="rounded-lg p-2 text-emerald-400 hover:bg-emerald-400/10 disabled:opacity-30"
+                        className="rounded-lg p-2 text-sage hover:bg-sage/10 disabled:opacity-30"
                         title="Save name"
                       >
                         <Check size={15} />
@@ -654,7 +654,7 @@ export default function AIAssistant({
                       <button
                         type="button"
                         onClick={cancelRename}
-                        className="rounded-lg p-2 text-gray-400 hover:bg-white/10"
+                        className="rounded-lg p-2 text-zinc-400 hover:bg-white/10"
                         title="Cancel"
                       >
                         <X size={15} />
@@ -674,8 +674,8 @@ export default function AIAssistant({
                           size={15}
                           className={`mt-0.5 shrink-0 ${
                             active
-                              ? "text-[#a9bd98]"
-                              : "text-gray-500"
+                              ? "text-sage"
+                              : "text-fog"
                           }`}
                         />
 
@@ -684,14 +684,14 @@ export default function AIAssistant({
                           <p
                             className={`truncate text-xs font-medium ${
                               active
-                                ? "text-[#a9bd98]"
-                                : "text-gray-300"
+                                ? "text-sage"
+                                : "text-zinc-300"
                             }`}
                           >
                             {session.title}
                           </p>
 
-                          <div className="mt-2 flex items-center gap-1.5 text-[10px] text-gray-500">
+                          <div className="mt-2 flex items-center gap-1.5 text-[10px] text-fog">
                             <Clock3 size={10} />
                             {formatDate(session.updatedAt)}
                           </div>
@@ -707,7 +707,7 @@ export default function AIAssistant({
                           type="button"
                           onClick={() => startRename(session)}
                           disabled={loading}
-                          className="rounded-lg p-2 text-gray-500 transition hover:bg-[#a9bd98]/10 hover:text-[#a9bd98] disabled:opacity-30"
+                          className="rounded-lg p-2 text-fog transition hover:bg-sage/10 hover:text-sage disabled:opacity-30"
                           title="Rename conversation"
                         >
                           <Pencil size={13} />
@@ -717,7 +717,7 @@ export default function AIAssistant({
                           type="button"
                           onClick={() => deleteConversation(session)}
                           disabled={loading}
-                          className="rounded-lg p-2 text-gray-500 transition hover:bg-red-400/10 hover:text-red-400 disabled:opacity-30"
+                          className="rounded-lg p-2 text-fog transition hover:bg-red-400/10 hover:text-red-400 disabled:opacity-30"
                           title="Delete conversation"
                         >
                           <Trash2 size={13} />
@@ -737,7 +737,7 @@ export default function AIAssistant({
         {/* SIDEBAR FOOTER */}
         <div className="border-t border-white/[0.07] p-4">
 
-          <div className="flex items-center gap-2 text-[10px] text-gray-500">
+          <div className="flex items-center gap-2 text-[10px] text-fog">
             <MessageCircle size={13} />
             Chat history saved locally
           </div>
@@ -754,17 +754,17 @@ export default function AIAssistant({
 
           <div className="flex items-center gap-3">
 
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#a9bd98] to-[#536b50] shadow-lg shadow-[#a9bd98]/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sage text-ink-950">
               <Bot size={23} className="text-white" />
             </div>
 
             <div>
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="font-display text-sm font-semibold text-white">
                 Moodify AI
               </h2>
 
-              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-sage">
+                <span className="h-1.5 w-1.5 rounded-full bg-sage" />
                 Ready to discover music
               </div>
             </div>
@@ -776,13 +776,13 @@ export default function AIAssistant({
             type="button"
             onClick={startNewConversation}
             disabled={loading}
-            className="flex items-center gap-2 rounded-xl border border-[#a9bd98]/20 bg-[#a9bd98]/10 px-3 py-2 text-xs font-medium text-[#a9bd98] transition hover:border-[#a9bd98]/40 hover:bg-[#a9bd98]/20 disabled:opacity-40 md:hidden"
+            className="flex items-center gap-2 rounded-xl border border-sage/20 bg-sage/10 px-3 py-2 text-xs font-medium text-sage transition hover:border-sage/40 hover:bg-sage/20 disabled:opacity-40 md:hidden"
           >
             <Plus size={15} />
             New Chat
           </button>
 
-          <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] px-3 py-2 text-[11px] text-gray-400 md:flex">
+          <div className="hidden items-center gap-2 rounded-full border border-white/[0.07] px-3 py-2 text-[11px] text-zinc-400 md:flex">
             <Music2 size={13} />
             AI Music Discovery
           </div>
@@ -804,7 +804,7 @@ export default function AIAssistant({
             >
 
               {message.role === "assistant" && (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#a9bd98] to-[#536b50]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage text-ink-950">
                   <Bot size={19} className="text-white" />
                 </div>
               )}
@@ -812,7 +812,7 @@ export default function AIAssistant({
               <div
                 className={`max-w-[90%] sm:max-w-[80%] ${
                   message.role === "user"
-                    ? "rounded-2xl rounded-tr-sm bg-[#a9bd98] px-4 py-3 text-white"
+                    ? "rounded-2xl rounded-tr-sm bg-sage px-4 py-3 text-white"
                     : "space-y-4"
                 }`}
               >
@@ -832,11 +832,11 @@ export default function AIAssistant({
                       className={`rounded-2xl rounded-tl-sm border px-4 py-3 ${
                         message.type === "error"
                           ? "border-red-400/20 bg-red-400/10"
-                          : "border-white/[0.07] bg-[#1d2b20]"
+                          : "border-white/[0.07] bg-ink-800"
                       }`}
                     >
 
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-200">
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-200">
                         {message.text}
                       </p>
 
@@ -844,14 +844,14 @@ export default function AIAssistant({
                       {message.mood && (
                         <div className="mt-3 flex flex-wrap items-center gap-2">
 
-                          <span className="text-[11px] text-gray-500">
+                          <span className="text-[11px] text-fog">
                             Detected mood:
                           </span>
 
                           <span
                             className={`rounded-full border px-3 py-1 text-[11px] font-medium ${
                               moodColors[message.mood] ||
-                              "border-white/10 bg-white/5 text-gray-300"
+                              "border-white/10 bg-white/5 text-zinc-300"
                             }`}
                           >
                             {message.mood}
@@ -869,15 +869,15 @@ export default function AIAssistant({
 
                         <div className="flex items-center justify-between">
 
-                          <h3 className="flex items-center gap-2 text-xs font-semibold text-gray-300">
+                          <h3 className="font-display flex items-center gap-2 text-xs font-semibold text-zinc-300">
                             <Sparkles
                               size={14}
-                              className="text-[#a9bd98]"
+                              className="text-sage"
                             />
                             Recommended for you
                           </h3>
 
-                          <span className="text-[10px] text-gray-500">
+                          <span className="text-[10px] text-fog">
                             {message.tracks.length} tracks
                           </span>
 
@@ -894,7 +894,7 @@ export default function AIAssistant({
                             return (
                               <div
                                 key={track.id}
-                                className="group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#1d2b20] p-3 transition hover:border-[#a9bd98]/20 hover:bg-[#26382a]"
+                                className="group flex items-center gap-3 rounded-xl border border-white/[0.06] bg-ink-800 p-3 transition hover:border-sage/20 hover:bg-ink-700"
                               >
 
                                 <img
@@ -909,7 +909,7 @@ export default function AIAssistant({
                                     {track.title}
                                   </p>
 
-                                  <p className="mt-1 truncate text-xs text-gray-500">
+                                  <p className="mt-1 truncate text-xs text-fog">
                                     {track.artist}
                                   </p>
 
@@ -926,8 +926,8 @@ export default function AIAssistant({
                                       }
                                       className={`rounded-lg p-2 transition ${
                                         favorite
-                                          ? "text-[#b5bd91]"
-                                          : "text-gray-500 hover:bg-white/5 hover:text-[#b5bd91]"
+                                          ? "text-rose"
+                                          : "text-fog hover:bg-white/5 hover:text-rose"
                                       }`}
                                       title="Add to favorites"
                                     >
@@ -950,8 +950,8 @@ export default function AIAssistant({
                                     }
                                     className={`rounded-lg p-2 transition ${
                                       trackFeedback[track.spotifyId || track.id]?.value === "like"
-                                        ? "bg-emerald-400/10 text-emerald-300"
-                                        : "text-gray-500 hover:bg-white/5 hover:text-emerald-300"
+                                        ? "bg-sage/10 text-sage"
+                                        : "text-fog hover:bg-white/5 hover:text-sage"
                                     }`}
                                     title="I like this recommendation"
                                     aria-label={`Like ${track.title}`}
@@ -975,7 +975,7 @@ export default function AIAssistant({
                                     className={`rounded-lg p-2 transition ${
                                       trackFeedback[track.spotifyId || track.id]?.value === "dislike"
                                         ? "bg-red-400/10 text-red-300"
-                                        : "text-gray-500 hover:bg-white/5 hover:text-red-300"
+                                        : "text-fog hover:bg-white/5 hover:text-red-300"
                                     }`}
                                     title="Not for me"
                                     aria-label={`Dislike ${track.title}`}
@@ -995,7 +995,7 @@ export default function AIAssistant({
                                     type="button"
                                     onClick={() => handleMoreLikeThis(track)}
                                     disabled={loading}
-                                    className="rounded-lg p-2 text-gray-500 transition hover:bg-[#a9bd98]/10 hover:text-[#b9cba8] disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="rounded-lg p-2 text-fog transition hover:bg-sage/10 hover:text-sage disabled:cursor-not-allowed disabled:opacity-40"
                                     title="Find more songs like this"
                                     aria-label={`Find more songs like ${track.title}`}
                                   >
@@ -1016,7 +1016,7 @@ export default function AIAssistant({
                                         );
                                       }
                                     }}
-                                    className="rounded-lg bg-[#a9bd98]/10 p-2 text-[#a9bd98] transition hover:bg-[#a9bd98]/20"
+                                    className="rounded-lg bg-sage/10 p-2 text-sage transition hover:bg-sage/20"
                                     title="Play in Moodify"
                                     aria-label={`Play ${track.title}`}
                                   >
@@ -1031,7 +1031,7 @@ export default function AIAssistant({
 
                         </div>
 
-                        <p className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                        <p className="flex items-center gap-1.5 text-[10px] text-fog">
                           <Music2 size={11} />
                           Listen to these tracks on Spotify
                         </p>
@@ -1048,7 +1048,7 @@ export default function AIAssistant({
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10">
                   <MessageCircle
                     size={17}
-                    className="text-gray-300"
+                    className="text-zinc-300"
                   />
                 </div>
               )}
@@ -1061,18 +1061,18 @@ export default function AIAssistant({
 
             <div className="flex items-start gap-3">
 
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#a9bd98] to-[#536b50]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage text-ink-950">
                 <Bot size={19} className="text-white" />
               </div>
 
-              <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-white/[0.07] bg-[#1d2b20] px-4 py-3">
+              <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-white/[0.07] bg-ink-800 px-4 py-3">
 
                 <LoaderCircle
                   size={16}
-                  className="animate-spin text-[#a9bd98]"
+                  className="animate-spin text-sage"
                 />
 
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-zinc-400">
                   Remembering our conversation...
                 </span>
 
@@ -1087,7 +1087,7 @@ export default function AIAssistant({
 
               <div className="ml-12 space-y-3">
 
-                <p className="text-[11px] font-medium uppercase tracking-wider text-gray-500">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-fog">
                   Try asking me
                 </p>
 
@@ -1100,7 +1100,7 @@ export default function AIAssistant({
                       type="button"
                       onClick={() => sendMessage(suggestion)}
                       disabled={loading}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-gray-400 transition hover:border-[#a9bd98]/30 hover:bg-[#a9bd98]/10 hover:text-[#a9bd98]"
+                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-zinc-400 transition hover:border-sage/30 hover:bg-sage/10 hover:text-sage"
                     >
                       {suggestion}
                     </button>
@@ -1115,17 +1115,17 @@ export default function AIAssistant({
         </div>
 
         {/* INPUT AREA */}
-        <div className="border-t border-white/[0.07] bg-[#111a13] p-4 sm:px-6 sm:py-5">
+        <div className="border-t border-white/[0.07] bg-ink-900 p-4 sm:px-6 sm:py-5">
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-3 rounded-2xl border border-white/[0.09] bg-[#1d2b20] p-2 transition focus-within:border-[#a9bd98]/40"
+            className="flex items-center gap-3 rounded-2xl border border-white/[0.09] bg-ink-800 p-2 transition focus-within:border-sage/40"
           >
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#a9bd98]/10">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage/10">
               <Headphones
                 size={19}
-                className="text-[#a9bd98]"
+                className="text-sage"
               />
             </div>
 
@@ -1137,13 +1137,13 @@ export default function AIAssistant({
               }
               placeholder="Tell me how you're feeling..."
               disabled={loading}
-              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-gray-600 disabled:opacity-50"
+              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-500 disabled:opacity-50"
             />
 
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#a9bd98] text-white transition hover:bg-[#a9bd98] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage text-white transition hover:bg-sage disabled:cursor-not-allowed disabled:opacity-30"
             >
               {loading ? (
                 <LoaderCircle
@@ -1157,7 +1157,7 @@ export default function AIAssistant({
 
           </form>
 
-          <p className="mt-3 text-center text-[10px] text-gray-600">
+          <p className="mt-3 text-center text-[10px] text-zinc-500">
             Moodify AI helps you discover music that matches your mood.
           </p>
 
@@ -1177,7 +1177,7 @@ export default function AIAssistant({
             aria-labelledby="delete-dialog-title"
             aria-describedby="delete-dialog-description"
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-[400px] animate-in fade-in zoom-in-95 duration-200 rounded-3xl border border-white/10 bg-[#191825] p-6 shadow-2xl shadow-black/50"
+            className="w-full max-w-[400px] animate-in fade-in zoom-in-95 duration-200 rounded-3xl border border-white/10 bg-ink-900 p-6 shadow-2xl shadow-black/50"
           >
 
             {/* CLOSE BUTTON */}
@@ -1185,7 +1185,7 @@ export default function AIAssistant({
               <button
                 type="button"
                 onClick={cancelDeleteConversation}
-                className="rounded-lg p-2 text-gray-500 transition hover:bg-white/10 hover:text-white"
+                className="rounded-lg p-2 text-fog transition hover:bg-white/10 hover:text-white"
                 aria-label="Close delete confirmation"
               >
                 <X size={18} />
@@ -1213,7 +1213,7 @@ export default function AIAssistant({
 
               <p
                 id="delete-dialog-description"
-                className="mt-2 max-w-[300px] text-sm leading-relaxed text-gray-400"
+                className="mt-2 max-w-[300px] text-sm leading-relaxed text-zinc-400"
               >
                 {pendingDeleteSession.isClearAll
                   ? "Are you sure you want to delete all your chat history? This action cannot be undone."
@@ -1225,7 +1225,7 @@ export default function AIAssistant({
             {/* CONVERSATION PREVIEW */}
             <div className="mt-6 rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
 
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-fog">
                 {pendingDeleteSession.isClearAll
                   ? "Items to be deleted"
                   : "Conversation"}
@@ -1242,14 +1242,14 @@ export default function AIAssistant({
 
                 <div className="min-w-0 flex-1">
 
-                  <p className="truncate text-sm font-medium text-gray-200">
+                  <p className="truncate text-sm font-medium text-zinc-200">
                     {pendingDeleteSession.isClearAll
                       ? `All ${sessions.length} conversations`
                       : pendingDeleteSession.title}
                   </p>
 
                   {pendingDeleteSession.isClearAll && (
-                    <p className="mt-1 text-[10px] text-gray-500">
+                    <p className="mt-1 text-[10px] text-fog">
                       Your entire chat history will be removed.
                     </p>
                   )}
@@ -1266,7 +1266,7 @@ export default function AIAssistant({
               <button
                 type="button"
                 onClick={cancelDeleteConversation}
-                className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-gray-300 transition hover:bg-white/10 hover:text-white"
+                className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-zinc-300 transition hover:bg-white/10 hover:text-white"
               >
                 Cancel
               </button>
@@ -1285,7 +1285,7 @@ export default function AIAssistant({
 
             </div>
 
-            <p className="mt-4 text-center text-[10px] text-gray-600">
+            <p className="mt-4 text-center text-[10px] text-zinc-500">
               Your conversation will be permanently removed.
             </p>
 
